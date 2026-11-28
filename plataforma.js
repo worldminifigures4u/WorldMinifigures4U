@@ -91,7 +91,12 @@ function ehPlataformaEstiloAnuncio(plataforma) {
 }
 
 function plataformaGeraImagensFicheiro(plataforma) {
-    return ehPlataformaEstiloAnuncio(plataforma) || plataforma === 'WhatsApp';
+    return ehPlataformaEstiloAnuncio(plataforma);
+}
+
+// OLX e WhatsApp: TXT para enviar ao cliente (produtos, opções de envio e dados), imagem sem total e sem ficheiro do preço.
+function plataformaFicheiroClienteOlx(plataforma) {
+    return plataforma === 'OLX' || plataforma === 'WhatsApp';
 }
 
 function atualizarBarraPerfilPlataforma(opcoes = {}) {
@@ -1191,7 +1196,7 @@ function atualizarModoPlataforma() {
     const plataforma = obterPlataformaAtual();
     const anuncio = ehPlataformaEstiloAnuncio(plataforma);
     const geraImagens = plataformaGeraImagensFicheiro(plataforma);
-    const olx = plataforma === 'OLX';
+    const olx = plataformaFicheiroClienteOlx(plataforma);
     const todocoleccion = plataforma === 'Todocoleccion';
     document.getElementById('label-cliente-plataforma').textContent = 'Nome de utilizador';
     document.getElementById('wallapop-nome-cliente').placeholder = `Nome ou utilizador no ${plataforma}`;
@@ -1202,7 +1207,7 @@ function atualizarModoPlataforma() {
     if (linhaEnvio) linhaEnvio.classList.remove('sem-pais');
     if (blocoPais) blocoPais.hidden = false;
     document.getElementById('plataforma-resumo-titulo').textContent = olx
-        ? 'Ficheiros OLX'
+        ? `Ficheiros ${plataforma}`
         : (anuncio ? `An\u00fancio ${plataforma}` : `Ficheiro ${plataforma}`);
     document.getElementById('plataforma-resumo-texto').textContent = olx
         ? 'Ser\u00e3o criados dois TXT e o PNG com as figuras.'
@@ -1212,7 +1217,7 @@ function atualizarModoPlataforma() {
     document.getElementById('btn-descarregar-wallapop').textContent = 'Exportar';
     atualizarBotaoRegistoPlataforma();
     document.getElementById('plataforma-ajuda-ficheiros').textContent = olx
-        ? 'Ao gravar, ser\u00e3o criados os dois TXT OLX e o PNG com as figuras dentro da pasta da encomenda.'
+        ? `Ao gravar, ser\u00e3o criados os dois TXT ${plataforma} e o PNG com as figuras dentro da pasta da encomenda.`
         : (geraImagens
             ? 'Ao gravar, ser\u00e3o criados o PNG com as figuras e o TXT dentro da pasta da encomenda.'
             : 'Ao gravar, escolhe a pasta de destino. Dentro dela ser\u00e1 criada uma pasta com o nome da encomenda.');
@@ -3229,7 +3234,7 @@ function criarTextoInternoPlataforma() {
         String(item.nome || '').trim(),
         String(item.sku || '').trim()
     ].join('\t')));
-    if (obterPlataformaParaFicheiros() === 'OLX') {
+    if (plataformaFicheiroClienteOlx(obterPlataformaParaFicheiros())) {
         const envio = obterEnvioParaFicheirosPlataforma();
         linhas.push(
             '',
@@ -3398,7 +3403,7 @@ async function criarFicheirosImagemPlataforma(itensFicheiros) {
     const totalPaginas = paginasItens.length;
     const totalFiguras = calcularTotalFigurasLoteWallapop(itensFicheiros);
     // OLX: a imagem vai sempre sem total.
-    const totalPrecoLote = obterPlataformaParaFicheiros() === 'OLX' ? null : calcularTotalFicheirosPlataforma(itensFicheiros);
+    const totalPrecoLote = plataformaFicheiroClienteOlx(obterPlataformaParaFicheiros()) ? null : calcularTotalFicheirosPlataforma(itensFicheiros);
     const ficheiros = [];
 
     for (let indice = 0; indice < paginasItens.length; indice += 1) {
@@ -3532,17 +3537,18 @@ async function guardarFicheirosPlataforma(opcoes = {}) {
         // Ficheiro com o preço no nome (ex.: "53,40.txt"), como nas plataformas com imagens.
         const precoAnuncio = formatarEuroWallapop(calcularTotalFicheirosPlataforma(obterItensParaFicheirosPlataforma()));
         // No OLX não é preciso o ficheiro do preço (apaga o de uma exportação anterior, se existir).
-        await apagarFicheirosPrecoAntigosPlataforma(pastaEncomenda, plataforma === 'OLX' ? null : `${precoAnuncio}.txt`);
-        if (plataforma !== 'OLX') await escreverFicheiroWallapop(pastaEncomenda, `${precoAnuncio}.txt`, precoAnuncio);
-        if (plataforma === 'OLX') {
-            definirStatusWallapop('A gerar a imagem OLX...');
+        const ficheiroCliente = plataformaFicheiroClienteOlx(plataforma);
+        await apagarFicheirosPrecoAntigosPlataforma(pastaEncomenda, ficheiroCliente ? null : `${precoAnuncio}.txt`);
+        if (!ficheiroCliente) await escreverFicheiroWallapop(pastaEncomenda, `${precoAnuncio}.txt`, precoAnuncio);
+        if (ficheiroCliente) {
+            definirStatusWallapop(`A gerar a imagem ${plataforma}...`);
             const ficheirosImagem = await criarFicheirosImagemPlataforma(obterItensParaFicheirosPlataforma());
             await escreverFicheiroWallapop(pastaEncomenda, nomeFicheiroTxtPlataforma(nomeEncomenda), criarTextoClienteOlx());
             if (textoNotas) await escreverFicheiroWallapop(pastaEncomenda, 'notas encomenda.txt', textoNotas);
             for (const ficheiro of ficheirosImagem) {
                 await escreverFicheiroWallapop(pastaEncomenda, ficheiro.nome, ficheiro.conteudo);
             }
-            definirStatusWallapop(`Pasta "${nomeEncomenda}" gravada com o ficheiro OLX e ${ficheirosImagem.length} imagem(ns).`);
+            definirStatusWallapop(`Pasta "${nomeEncomenda}" gravada com o ficheiro ${plataforma} e ${ficheirosImagem.length} imagem(ns).`);
         } else {
             await escreverFicheiroWallapop(pastaEncomenda, nomeFicheiroTxtPlataforma(nomeEncomenda), criarTextoInternoPlataforma());
             if (textoNotas) await escreverFicheiroWallapop(pastaEncomenda, 'notas encomenda.txt', textoNotas);

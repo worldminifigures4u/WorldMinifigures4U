@@ -1938,6 +1938,11 @@ window.AdminEncomendaVista = (function () {
         return "\ufeff" + [obterNomeClienteExportacao(encomenda), "", notas].join("\r\n");
     }
 
+    // OLX e WhatsApp: TXT para o cliente (produtos, opções de envio e dados), imagem sem total e sem ficheiro do preço.
+    function origemFicheiroClienteOlx(encomenda) {
+        return ["olx", "whatsapp"].includes(origemEncomenda(encomenda));
+    }
+
     function origemExportaImagem(encomenda) {
         return ["wallapop", "vinted", "whatsapp", "olx"].includes(origemEncomenda(encomenda));
     }
@@ -2317,7 +2322,7 @@ window.AdminEncomendaVista = (function () {
         await carregarImagensParaEncomendas([encomenda]).catch(error => {
             console.warn("Nao foi possivel carregar todas as imagens para exportacao.", error);
         });
-        if (origemEncomenda(encomenda) === "olx" && typeof garantirTabelaPortesCarregada === "function") {
+        if (origemFicheiroClienteOlx(encomenda) && typeof garantirTabelaPortesCarregada === "function") {
             await garantirTabelaPortesCarregada().catch(error => {
                 console.warn("Nao foi possivel carregar a tabela de portes para a exportacao OLX.", error);
             });
@@ -2327,7 +2332,7 @@ window.AdminEncomendaVista = (function () {
         const ficheiros = [];
         // TXT com o nome da linha "Nome - Lote personalizado – CÓDIGO" (fácil de copiar para o anúncio).
         const nomeTxt = `${limparNomePastaExportacao(criarCabecalhoTxtExportacao(encomenda)[0] || "") || nomePasta}.txt`;
-        if (origemEncomenda(encomenda) === "olx") {
+        if (origemFicheiroClienteOlx(encomenda)) {
             ficheiros.push({ nome: nomeTxt, conteudo: criarTextoClienteOlxExportacao(encomenda, itens) });
         } else if (origemUsaTextoAnuncio(encomenda)) {
             ficheiros.push({ nome: nomeTxt, conteudo: criarTextoAnuncioExportacao(encomenda, itens) });
@@ -2340,7 +2345,7 @@ window.AdminEncomendaVista = (function () {
         const totalEncomenda = Number(encomenda?.total || 0)
             || (calcularSubtotalExportacao(itens) + (Number(encomenda?.portes || 0) || 0));
         // No OLX não é preciso o ficheiro do preço (o de uma exportação anterior é apagado mais abaixo).
-        const nomePreco = origemEncomenda(encomenda) === "olx" ? null : `${formatarEuroExportacao(totalEncomenda)}.txt`;
+        const nomePreco = origemFicheiroClienteOlx(encomenda) ? null : `${formatarEuroExportacao(totalEncomenda)}.txt`;
         if (nomePreco) ficheiros.push({ nome: nomePreco, conteudo: formatarEuroExportacao(totalEncomenda) });
 
         const notas = criarTextoNotasExportacao(encomenda);
@@ -3470,7 +3475,7 @@ window.AdminEncomendaVista = (function () {
                     const notasAtuais = controloNotas?.elemento?.querySelector("textarea")?.value;
                     if (notasAtuais !== undefined) encomenda.notas_internas = notasAtuais;
                     // Imagens: OLX sempre sem total; as outras plataformas sempre com total (sem perguntar).
-                    const incluirTotal = origemExportaImagem(encomenda) && origemEncomenda(encomenda) !== "olx";
+                    const incluirTotal = origemExportaImagem(encomenda) && !origemFicheiroClienteOlx(encomenda);
                     exportar.disabled = true;
                     try {
                         await exportarEncomendaDireta(encomenda, mostrarStatusGravacao, { incluirTotal });
