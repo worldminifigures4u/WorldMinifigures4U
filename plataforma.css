@@ -1695,3 +1695,15 @@ html.admin-light-mode .plataforma-aviso-pais-perfil{
     border-color:#ffb74d;
     color:#b45309;
 }
+
+/* Revisão da lista: "Avisar stock" e "Pôr nas notas" lado a lado. */
+.plataforma-aviso-stock-botoes{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+}
+.plataforma-aviso-stock-botoes .plataforma-aviso-stock-botao{
+    width:auto;
+    white-space:nowrap;
+}

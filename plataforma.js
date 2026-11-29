@@ -2106,7 +2106,13 @@ function abrirRevisaoListaProdutosPlataforma() {
             avisoStock.className = 'plataforma-aviso-stock-linha';
             const texto = document.createElement('span');
             texto.textContent = 'Sem stock para este cliente';
-            avisoStock.append(texto, criarBotaoAvisoStockPlataforma(produtoSelecionado, `Pedido na análise da lista: ${linha.original}`));
+            const botoesStock = document.createElement('div');
+            botoesStock.className = 'plataforma-aviso-stock-botoes';
+            botoesStock.append(
+                criarBotaoAvisoStockPlataforma(produtoSelecionado, `Pedido na análise da lista: ${linha.original}`),
+                criarBotaoFaltaNasNotasPlataforma(produtoSelecionado, notasArea)
+            );
+            avisoStock.append(texto, botoesStock);
             item.appendChild(avisoStock);
         };
         select.onchange = () => {
@@ -2464,6 +2470,33 @@ function criarBotaoAvisoStockPlataforma(produto, nota = "") {
     botao.addEventListener("click", (evento) => {
         evento.stopPropagation();
         guardarAvisoStockPlataforma(produto, botao, nota);
+    });
+    return botao;
+}
+
+// Acrescenta o nome da figura em falta às "Notas da encomenda" da revisão da lista (sem repetir).
+function criarBotaoFaltaNasNotasPlataforma(produto, notasArea) {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "wallapop-botao plataforma-aviso-stock-botao";
+    botao.textContent = "Pôr nas notas";
+    botao.title = "Acrescentar o nome desta figura às notas da encomenda";
+    const nome = String(produto?.nome || "").trim();
+    const jaNasNotas = () => String(notasArea?.value || "").split(/\r?\n/).some(linha => linha.trim() === nome);
+    if (nome && jaNasNotas()) {
+        botao.textContent = "Nas notas";
+        botao.disabled = true;
+    }
+    botao.addEventListener("click", (evento) => {
+        evento.stopPropagation();
+        if (!notasArea || !nome) return;
+        if (!jaNasNotas()) {
+            const atual = notasArea.value.replace(/\s+$/, "");
+            notasArea.value = atual ? `${atual}\n${nome}` : nome;
+            notasArea.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        botao.textContent = "Nas notas";
+        botao.disabled = true;
     });
     return botao;
 }
