@@ -6772,3 +6772,10 @@ html.admin-light-mode #fornecedor-edicao-modal .fornecedor-custo-real-campo-caix
 .fornecedor-pedido-tabela td.mapas-col-pedido-qtd.fornecedor-pedido-nao-comprado-os { color: var(--fp-cor-erro, #ff6b6b); }
 html.admin-light-mode .fornecedor-pedido-tabela td.mapas-col-pedido-qtd.fornecedor-pedido-nao-comprado-os { color: #b42318; }
 html.admin-light-mode .fornecedor-pedido-tabela td.mapas-col-pedido-qtd.fornecedor-pedido-nao-comprado-ex { color: #c2410c; }
+
+/* Topo da encomenda: Inicial vs Compradas */
+.fornecedor-pedido-modal-compradas { margin-left: 12px; font-weight: 600; white-space: nowrap; }
+.fornecedor-pedido-modal-compradas .fornecedor-compradas-faltam { color: var(--fp-cor-erro, #ff6b6b); }
+.fornecedor-pedido-modal-compradas .fornecedor-compradas-completa { color: #7ed321; }
+html.admin-light-mode .fornecedor-pedido-modal-compradas .fornecedor-compradas-faltam { color: #b42318; }
+html.admin-light-mode .fornecedor-pedido-modal-compradas .fornecedor-compradas-completa { color: #16803a; }

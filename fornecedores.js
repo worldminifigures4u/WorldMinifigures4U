@@ -5391,8 +5391,11 @@ function obterTotaisPedidoFornecedor(pedido) {
         totais.os += faltaOs;
         if (itemPedidoEstaExFornecedor(item)) totais.ex += quantidadeOriginal;
         totais.pendente += Math.max(0, quantidade - recebido);
+        // Encomenda inicial: o que foi pedido na lista original (sem substitutas nem reforços).
+        const origemAjuste = String(item.origem_ajuste || "").trim();
+        if (origemAjuste !== "substituicao" && origemAjuste !== "reforco") totais.inicial += quantidadeOriginal;
         return totais;
-    }, { itens: 0, quantidade: 0, os: 0, ex: 0, pendente: 0 });
+    }, { itens: 0, quantidade: 0, os: 0, ex: 0, pendente: 0, inicial: 0 });
 }
 
 function formatarResumoCartaoPedidoFornecedor(totaisPedido) {
@@ -5419,6 +5422,24 @@ function formatarResumoPedidoFornecedor(totaisPedido) {
     if (totaisPedido.os > 0) partes.push(`${totaisPedido.os} OS`);
     if (totaisPedido.ex > 0) partes.push(`${totaisPedido.ex} EX`);
     return partes.join(" · ");
+}
+
+// Compradas (vêm nesta encomenda) vs encomenda inicial: para saber se as OS já foram todas substituídas.
+function criarResumoCompradasPedidoFornecedor(totaisPedido) {
+    const inicial = Math.max(0, Number(totaisPedido?.inicial || 0));
+    const compradas = Math.max(0, Number(totaisPedido?.quantidade || 0));
+    const diferenca = compradas - inicial;
+    const elemento = criarElementoPedidoFornecedor("span", "fornecedor-pedido-modal-compradas");
+    elemento.append(
+        criarElementoPedidoFornecedor("span", "", `Inicial: ${inicial} · Compradas: ${compradas} · `),
+        criarElementoPedidoFornecedor(
+            "strong",
+            diferenca < 0 ? "fornecedor-compradas-faltam" : "fornecedor-compradas-completa",
+            diferenca < 0 ? `faltam ${-diferenca}` : (diferenca > 0 ? `✓ +${diferenca}` : "✓ completa")
+        )
+    );
+    elemento.title = "Inicial = unidades da lista original (sem substitutas). Compradas = unidades que vêm nesta encomenda (iniciais + substitutas, sem OS nem não compradas).";
+    return elemento;
 }
 
 function renderizarPedidoFornecedorProdutosTabela(caixa, pedido) {
@@ -5808,7 +5829,8 @@ function renderizarModalPedidoFornecedor(id) {
             criarElementoPedidoFornecedor("span", "admin-encomenda-modal-titulo-codigo", obterTextoCodigoPedidoFornecedor(pedido)),
             criarElementoPedidoFornecedor("span", "admin-encomenda-modal-titulo-data", formatarDataPedidoFornecedor(obterDataExibicaoPedidoFornecedor(pedido))),
             criarElementoPedidoFornecedor("span", "admin-encomenda-modal-titulo-origem fornecedor-pedido-modal-fornecedor", pedido.fornecedor || "Fornecedor"),
-            criarElementoPedidoFornecedor("span", "fornecedor-pedido-modal-resumo", resumo)
+            criarElementoPedidoFornecedor("span", "fornecedor-pedido-modal-resumo", resumo),
+            criarResumoCompradasPedidoFornecedor(totaisPedido)
         );
     }
     if (!corpo) return;
