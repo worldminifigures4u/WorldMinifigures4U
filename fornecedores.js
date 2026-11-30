@@ -91,7 +91,7 @@ function garantirFornecedoresProdutoModal() {
     if (window.FornecedoresProdutoModal) return Promise.resolve();
     if (!__fornecedoresProdutoPromessa) {
         prepararContextoProdutoFornecedor();
-        __fornecedoresProdutoPromessa = carregarScriptAdmin("mapas-produto-modal.js?v=20261120-preco-tc")
+        __fornecedoresProdutoPromessa = carregarScriptAdmin("mapas-produto-modal.js?v=20261130-ex-ficha")
             .then(function () {
                 window.FornecedoresProdutoModal = {
                     abrir: function () {
@@ -5032,7 +5032,11 @@ async function sincronizarPrecoCompraProdutosFornecedor(itens, fornecedorNome = 
     const estimados = new Map();
     (itens || []).forEach(item => {
         if (!itemPedidoNaoComprarFornecedor(item) && !itemPedidoExNaoCompradoFornecedor(item)) return;
-        const precoEstimado = Math.max(0, Number(item?.preco_estimado_eur || 0) || 0);
+        // Sem estimativa (encomendas com preço fixo em €, ex. Lote 50): usa o preço de compra em € escrito na figura.
+        const precoEurEscrito = !item?.preco_custo_provisorio && String(item?.preco_custo_moeda || "EUR").trim().toUpperCase() !== "USD"
+            ? Math.max(0, Number(item?.preco_custo ?? item?.preco ?? 0) || 0)
+            : 0;
+        const precoEstimado = Math.max(0, Number(item?.preco_estimado_eur || 0) || 0) || precoEurEscrito;
         if (precoEstimado <= 0) return;
         const produtoAtual = obterProdutoParaPedidoFornecedor(item);
         const chave = produtoAtual?.id ? `id:${produtoAtual.id}` : "";

@@ -1398,12 +1398,8 @@ function textoPrecoItemHistoricoFornecedorMapa(item) {
 
 function renderizarHistoricoEncomendasFornecedorMapa(conteudo, produto, pedidos) {
     if (!conteudo) return;
-    const linhasEncomendas = obterLinhasEncomendaFornecedorProdutoMapa(produto, pedidos).filter(({ item }) => {
-        const faltaOs = Math.max(0, Math.floor(Number(item?.falta_os || 0)));
-        const emEx = Boolean(item?.marcado_ex) || String(item?.estado_fornecedor || "").trim().toUpperCase() === "EX";
-        // EX (preço alto) não deve aparecer aqui - só quando é OS ou foi comprada apesar do preço.
-        return faltaOs > 0 || !emEx || Number(item?.quantidade || 0) > 0;
-    });
+    // Inclui as EX não compradas: ficam registadas com o preço do fornecedor e o estado EX.
+    const linhasEncomendas = obterLinhasEncomendaFornecedorProdutoMapa(produto, pedidos);
     const linhas = [
         ...linhasEncomendas.map((linha) => ({ ...linha, origem: "encomenda" }))
     ].sort((a, b) => obterTimestampFornecedorMapa(b.dataRef) - obterTimestampFornecedorMapa(a.dataRef));
