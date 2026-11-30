@@ -5326,8 +5326,7 @@ function obterValorOrdenacaoItemPedidoFornecedor(item, coluna) {
     if (coluna === "ref") return item?.referencia || "";
     if (coluna === "preco") return Math.max(0, Number(item?.preco_custo ?? item?.preco ?? item?.custo ?? 0) || 0);
     if (coluna === "pedido") {
-        const naoComprado = itemPedidoNaoComprarFornecedor(item) || itemPedidoExNaoCompradoFornecedor(item);
-        return Math.max(0, Number((naoComprado ? item?.quantidade_original : item?.quantidade) || 0));
+        return Math.max(Math.max(0, Number(item?.quantidade || 0)), Math.max(0, Number(item?.quantidade_original || 0)));
     }
     if (coluna === "recebido") return Math.max(0, Number(item?.recebido || 0));
     if (coluna === "receber") {
@@ -5529,17 +5528,20 @@ function renderizarPedidoFornecedorProdutosTabela(caixa, pedido) {
 
         const pedidoCelula = document.createElement("td");
         pedidoCelula.className = "mapas-col-pedido-qtd";
-        // Não comprada (EX + Não comprar / Não comprar): mostra o que foi pedido ao fornecedor (não conta para receber).
-        const pedidoOriginalNaoComprado = naoComprado
-            ? Math.max(0, Math.floor(Number(item.quantidade_original || 0)))
-            : 0;
-        if (pedidoOriginalNaoComprado > 0) {
-            pedidoCelula.textContent = String(pedidoOriginalNaoComprado);
+        // Pedido = o que foi pedido ao fornecedor. Se veio menos (OS total/parcial, EX não comprada,
+        // Não comprar), mostra a quantidade pedida com a cor da marcação; o Receber e os totais não mudam.
+        const quantidadeReceberItem = Math.max(0, Math.floor(Number(item.quantidade || 0)));
+        const quantidadePedidaItem = Math.max(quantidadeReceberItem, Math.floor(Number(item.quantidade_original || 0)) || 0);
+        pedidoCelula.textContent = String(quantidadePedidaItem);
+        if (quantidadePedidaItem > quantidadeReceberItem) {
             pedidoCelula.classList.add("fornecedor-pedido-nao-comprado");
-            if (itemPedidoEstaExFornecedor(item)) pedidoCelula.classList.add("fornecedor-pedido-nao-comprado-ex");
-            pedidoCelula.title = "Pedido ao fornecedor, não comprada (não conta para receber)";
-        } else {
-            pedidoCelula.textContent = String(Number(item.quantidade || 0));
+            const estadoPedidoItem = itemPedidoEstaExFornecedor(item)
+                ? "ex"
+                : (itemPedidoNaoComprarFornecedor(item) ? "nc" : (itemPedidoEstavaOsFornecedor(item) ? "os" : ""));
+            if (estadoPedidoItem) pedidoCelula.classList.add(`fornecedor-pedido-nao-comprado-${estadoPedidoItem}`);
+            pedidoCelula.title = estadoPedidoItem === "os"
+                ? `Pedido ao fornecedor: ${quantidadePedidaItem} | OS: ${quantidadePedidaItem - quantidadeReceberItem} | a receber: ${quantidadeReceberItem}`
+                : `Pedido ao fornecedor: ${quantidadePedidaItem} | não comprada (a receber: ${quantidadeReceberItem})`;
         }
         linha.appendChild(pedidoCelula);
 

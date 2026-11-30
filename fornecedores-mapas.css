@@ -6769,4 +6769,6 @@ html.admin-light-mode #fornecedor-edicao-modal .fornecedor-custo-real-campo-caix
 /* Encomenda: "Pedido" de figuras não compradas (mostra o que foi pedido ao fornecedor) */
 .fornecedor-pedido-tabela td.mapas-col-pedido-qtd.fornecedor-pedido-nao-comprado { color: #8ab4f8; }
 .fornecedor-pedido-tabela td.mapas-col-pedido-qtd.fornecedor-pedido-nao-comprado-ex { color: #ff9f1c; }
+.fornecedor-pedido-tabela td.mapas-col-pedido-qtd.fornecedor-pedido-nao-comprado-os { color: var(--fp-cor-erro, #ff6b6b); }
+html.admin-light-mode .fornecedor-pedido-tabela td.mapas-col-pedido-qtd.fornecedor-pedido-nao-comprado-os { color: #b42318; }
 html.admin-light-mode .fornecedor-pedido-tabela td.mapas-col-pedido-qtd.fornecedor-pedido-nao-comprado-ex { color: #c2410c; }
