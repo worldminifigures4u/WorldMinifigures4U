@@ -4492,6 +4492,8 @@ async function criarPedidoFornecedor() {
         renderizarSelecionadosFornecedor();
         renderizarPedidosFornecedores();
         exportarTxtPedidoFornecedor(pedido);
+        // O TXT sai já ao criar: a data da encomenda fica a deste momento.
+        await registarDataEncomendaNaExportacaoFornecedor(pedido);
         mostrarVistaFornecedores("lista");
         definirStatusFornecedor(
             pedido.codigo
