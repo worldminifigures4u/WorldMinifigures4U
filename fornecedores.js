@@ -5399,11 +5399,12 @@ function obterTotaisPedidoFornecedor(pedido) {
         totais.os += faltaOs;
         if (itemPedidoEstaExFornecedor(item)) totais.ex += quantidadeOriginal;
         totais.pendente += Math.max(0, quantidade - recebido);
+        if (quantidade > 0) totais.refsCompradas += 1;
         // Encomenda inicial: o que foi pedido na lista original (sem substitutas nem reforços).
         const origemAjuste = String(item.origem_ajuste || "").trim();
         if (origemAjuste !== "substituicao" && origemAjuste !== "reforco") totais.inicial += quantidadeOriginal;
         return totais;
-    }, { itens: 0, quantidade: 0, os: 0, ex: 0, pendente: 0, inicial: 0 });
+    }, { itens: 0, quantidade: 0, os: 0, ex: 0, pendente: 0, inicial: 0, refsCompradas: 0 });
 }
 
 function formatarResumoCartaoPedidoFornecedor(totaisPedido) {
@@ -5422,10 +5423,9 @@ function obterTextoPorReceberCartaoPedidoFornecedor(totaisPedido) {
 }
 
 function formatarResumoPedidoFornecedor(totaisPedido) {
-    // As unidades aparecem em "Compradas" (ao lado); "por receber" só quando já houve receção parcial.
-    const partes = [
-        `${totaisPedido.itens} ${totaisPedido.itens === 1 ? "artigo" : "artigos"}`
-    ];
+    // Unidades e referências que vêm aparecem em "Compradas" (ao lado); "por receber" só quando já houve
+    // receção parcial. Sem total de artigos: misturava linhas que vêm com OS/EX não compradas.
+    const partes = [];
     const porReceber = obterTextoPorReceberCartaoPedidoFornecedor(totaisPedido);
     if (porReceber) partes.push(porReceber);
     if (totaisPedido.os > 0) partes.push(`${totaisPedido.os} OS`);
@@ -5440,7 +5440,7 @@ function criarResumoCompradasPedidoFornecedor(totaisPedido) {
     const diferenca = compradas - inicial;
     const elemento = criarElementoPedidoFornecedor("span", "fornecedor-pedido-modal-compradas");
     elemento.append(
-        criarElementoPedidoFornecedor("span", "", `Inicial: ${inicial} · Compradas: ${compradas} · `),
+        criarElementoPedidoFornecedor("span", "", `Inicial: ${inicial} · Compradas: ${compradas} (${Math.max(0, Number(totaisPedido?.refsCompradas || 0))} ref.) · `),
         criarElementoPedidoFornecedor(
             "strong",
             diferenca < 0 ? "fornecedor-compradas-faltam" : "fornecedor-compradas-completa",
