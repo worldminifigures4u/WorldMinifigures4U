@@ -5414,11 +5414,12 @@ function obterTextoPorReceberCartaoPedidoFornecedor(totaisPedido) {
 }
 
 function formatarResumoPedidoFornecedor(totaisPedido) {
+    // As unidades aparecem em "Compradas" (ao lado); "por receber" só quando já houve receção parcial.
     const partes = [
-        `${totaisPedido.itens} ${totaisPedido.itens === 1 ? "artigo" : "artigos"}`,
-        `${totaisPedido.quantidade} ${totaisPedido.quantidade === 1 ? "unidade" : "unidades"}`,
-        `${totaisPedido.pendente} por receber`
+        `${totaisPedido.itens} ${totaisPedido.itens === 1 ? "artigo" : "artigos"}`
     ];
+    const porReceber = obterTextoPorReceberCartaoPedidoFornecedor(totaisPedido);
+    if (porReceber) partes.push(porReceber);
     if (totaisPedido.os > 0) partes.push(`${totaisPedido.os} OS`);
     if (totaisPedido.ex > 0) partes.push(`${totaisPedido.ex} EX`);
     return partes.join(" · ");
