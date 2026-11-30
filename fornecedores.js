@@ -5325,7 +5325,10 @@ function obterValorOrdenacaoItemPedidoFornecedor(item, coluna) {
     if (coluna === "nome") return item?.nome || "";
     if (coluna === "ref") return item?.referencia || "";
     if (coluna === "preco") return Math.max(0, Number(item?.preco_custo ?? item?.preco ?? item?.custo ?? 0) || 0);
-    if (coluna === "pedido") return Math.max(0, Number(item?.quantidade || 0));
+    if (coluna === "pedido") {
+        const naoComprado = itemPedidoNaoComprarFornecedor(item) || itemPedidoExNaoCompradoFornecedor(item);
+        return Math.max(0, Number((naoComprado ? item?.quantidade_original : item?.quantidade) || 0));
+    }
     if (coluna === "recebido") return Math.max(0, Number(item?.recebido || 0));
     if (coluna === "receber") {
         const recebido = Math.max(0, Number(item?.recebido || 0));
@@ -5526,7 +5529,18 @@ function renderizarPedidoFornecedorProdutosTabela(caixa, pedido) {
 
         const pedidoCelula = document.createElement("td");
         pedidoCelula.className = "mapas-col-pedido-qtd";
-        pedidoCelula.textContent = String(Number(item.quantidade || 0));
+        // Não comprada (EX + Não comprar / Não comprar): mostra o que foi pedido ao fornecedor (não conta para receber).
+        const pedidoOriginalNaoComprado = naoComprado
+            ? Math.max(0, Math.floor(Number(item.quantidade_original || 0)))
+            : 0;
+        if (pedidoOriginalNaoComprado > 0) {
+            pedidoCelula.textContent = String(pedidoOriginalNaoComprado);
+            pedidoCelula.classList.add("fornecedor-pedido-nao-comprado");
+            if (itemPedidoEstaExFornecedor(item)) pedidoCelula.classList.add("fornecedor-pedido-nao-comprado-ex");
+            pedidoCelula.title = "Pedido ao fornecedor, não comprada (não conta para receber)";
+        } else {
+            pedidoCelula.textContent = String(Number(item.quantidade || 0));
+        }
         linha.appendChild(pedidoCelula);
 
         const recebidoCelula = document.createElement("td");
