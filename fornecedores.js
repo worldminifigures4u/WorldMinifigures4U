@@ -1287,6 +1287,28 @@ function obterEstadosPedidoFornecedor() {
     return ['A preparar', 'Encomendada', 'Caixote recebido', 'Recebida parcialmente', 'Recebida', 'Cancelada'];
 }
 
+// A data da encomenda é o momento em que o TXT é exportado para enviar ao fornecedor (encomenda ainda "A preparar").
+// Cada nova exportação nesse estado atualiza a data; depois de "Encomendada" exportar já não mexe na data.
+async function registarDataEncomendaNaExportacaoFornecedor(pedido) {
+    if (!pedido?.id || !estadoPedidoFornecedorEhAPreparar(pedido.estado)) return;
+    try {
+        const agora = new Date().toISOString();
+        const { data, error } = await fornecedoresClient.rpc('definir_data_encomendada_fornecedor_admin', {
+            p_id: String(pedido.id),
+            p_data: agora
+        });
+        if (error) throw error;
+        const guardada = data?.data_encomendada || agora;
+        fornecedorPedidos = fornecedorPedidos.map(item => String(item.id) === String(pedido.id) ? { ...item, data_encomendada: guardada } : item);
+        guardarPedidosFornecedores();
+        renderizarPedidosFornecedores();
+        definirStatusFornecedor(`TXT da encomenda ${pedido.codigo || pedido.id} exportado. Data da encomenda: ${new Date(guardada).toLocaleString('pt-PT')}.`);
+    } catch (erro) {
+        console.warn('Nao foi possivel gravar a data da encomenda na exportacao.', erro);
+        definirStatusFornecedor(`TXT exportado, mas a data da encomenda não foi gravada: ${erro?.message || 'erro desconhecido'}`, true);
+    }
+}
+
 function normalizarEstadoPedidoFornecedor(estado) {
     return normalizarFornecedor(estado || "")
         .replace(/[\s-]+/g, "_")
@@ -5763,6 +5785,7 @@ function criarDetalhesPedidoFornecedor(pedido) {
         }
         exportarTxtPedidoFornecedor(pedido);
         definirStatusFornecedor(`TXT da encomenda ${pedido.codigo || pedido.id} exportado.`);
+        registarDataEncomendaNaExportacaoFornecedor(pedido);
     });
     const receber = criarElementoPedidoFornecedor("button", "wallapop-botao wallapop-botao-destaque wallapop-botao-guardar", "Receber");
     receber.type = "button";
