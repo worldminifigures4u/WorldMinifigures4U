@@ -5308,6 +5308,14 @@ function formatarDataPedidoFornecedor(valor) {
     }).format(data).replace(",", "");
 }
 
+// Só a data (sem hora): usado no topo da encomenda aberta, para poupar espaço.
+function formatarDataSemHoraPedidoFornecedor(valor) {
+    if (!valor) return "Data indisponível";
+    const data = new Date(valor);
+    if (Number.isNaN(data.getTime())) return String(valor);
+    return new Intl.DateTimeFormat("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric" }).format(data);
+}
+
 function obterClasseBadgeEstadoPedidoFornecedor(estado) {
     const mapa = {
         a_preparar: "estado-fornecedor-a-preparar",
@@ -5828,7 +5836,7 @@ function renderizarModalPedidoFornecedor(id) {
         titulo.classList.add("fornecedor-pedido-modal-titulo-resumo");
         titulo.replaceChildren(
             criarElementoPedidoFornecedor("span", "admin-encomenda-modal-titulo-codigo", obterTextoCodigoPedidoFornecedor(pedido)),
-            criarElementoPedidoFornecedor("span", "admin-encomenda-modal-titulo-data", formatarDataPedidoFornecedor(obterDataExibicaoPedidoFornecedor(pedido))),
+            criarElementoPedidoFornecedor("span", "admin-encomenda-modal-titulo-data", formatarDataSemHoraPedidoFornecedor(obterDataExibicaoPedidoFornecedor(pedido))),
             criarElementoPedidoFornecedor("span", "admin-encomenda-modal-titulo-origem fornecedor-pedido-modal-fornecedor", pedido.fornecedor || "Fornecedor"),
             criarElementoPedidoFornecedor("span", "fornecedor-pedido-modal-resumo", resumo),
             criarResumoCompradasPedidoFornecedor(totaisPedido)
