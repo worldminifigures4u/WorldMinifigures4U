@@ -5425,11 +5425,11 @@ function obterTextoPorReceberCartaoPedidoFornecedor(totaisPedido) {
 function formatarResumoPedidoFornecedor(totaisPedido) {
     // Unidades e referências que vêm aparecem em "Compradas" (ao lado); "por receber" só quando já houve
     // receção parcial. Sem total de artigos: misturava linhas que vêm com OS/EX não compradas.
-    const partes = [];
-    const porReceber = obterTextoPorReceberCartaoPedidoFornecedor(totaisPedido);
-    if (porReceber) partes.push(porReceber);
+    const partes = [`Inicial: ${Math.max(0, Number(totaisPedido.inicial || 0))}`];
     if (totaisPedido.os > 0) partes.push(`${totaisPedido.os} OS`);
     if (totaisPedido.ex > 0) partes.push(`${totaisPedido.ex} EX`);
+    const porReceber = obterTextoPorReceberCartaoPedidoFornecedor(totaisPedido);
+    if (porReceber) partes.push(porReceber);
     return partes.join(" · ");
 }
 
@@ -5440,7 +5440,7 @@ function criarResumoCompradasPedidoFornecedor(totaisPedido) {
     const diferenca = compradas - inicial;
     const elemento = criarElementoPedidoFornecedor("span", "fornecedor-pedido-modal-compradas");
     elemento.append(
-        criarElementoPedidoFornecedor("span", "", `Inicial: ${inicial} · Compradas: ${compradas} (${Math.max(0, Number(totaisPedido?.refsCompradas || 0))} ref.) · `),
+        criarElementoPedidoFornecedor("span", "", `Compradas: ${compradas} (${Math.max(0, Number(totaisPedido?.refsCompradas || 0))} ref.) · `),
         criarElementoPedidoFornecedor(
             "strong",
             diferenca < 0 ? "fornecedor-compradas-faltam" : "fornecedor-compradas-completa",
