@@ -999,7 +999,7 @@ function montarLinhaEdicaoProdutoFornecedor(pedido, item, indice) {
     // Sem "desde <data>": a data da marcação fica guardada e aparece na coluna Origem da encomenda.
     const dataOsTexto = "";
     ajuste.textContent = itemMarcadoEx
-        ? `Inicial: ${quantidadeOriginal} | EX${dataOsTexto}`
+        ? `Inicial: ${quantidadeOriginal} | EX${quantidadeAtual <= 0 && quantidadeOriginal > 0 ? " | Não comprar" : ""}${dataOsTexto}`
         : itemNaoComprar
         ? `Inicial: ${quantidadeOriginal} | Não comprar`
         : itemIgnoradoLista
@@ -1086,12 +1086,18 @@ function montarLinhaEdicaoProdutoFornecedor(pedido, item, indice) {
     const naoComprarInput = document.createElement("input");
     naoComprarInput.type = "checkbox";
     naoComprarInput.dataset.campo = "nao_comprar";
-    naoComprarInput.checked = itemNaoComprar;
+    // EX sem quantidade = EX não comprada: mostra as duas caixas ligadas.
+    naoComprarInput.checked = itemNaoComprar || (itemMarcadoEx && quantidadeAtual <= 0 && quantidadeOriginal > 0);
+    if (Number.isFinite(Number(item.preco_base_ex)) && item.preco_base_ex !== null && item.preco_base_ex !== "") {
+        linha.dataset.precoBaseEx = String(item.preco_base_ex);
+    }
+    if (Number(item.extra_ex_usd) > 0) linha.dataset.extraExUsd = String(item.extra_ex_usd);
     naoComprar.append(naoComprarInput, document.createTextNode(" Não comprar"));
+    // "Não comprar" e "Marcar EX" são independentes: EX diz que o fornecedor a considera cara
+    // (com o preço dele); "Não comprar" decide se vem ou não. EX + Não comprar = EX não comprada.
     naoComprarInput.addEventListener("change", () => {
         if (naoComprarInput.checked) {
             marcarOsInput.checked = false;
-            marcarExInput.checked = false;
             faltaInput.value = "0";
             quantidadeInput.value = "0";
         } else {
@@ -1102,15 +1108,14 @@ function montarLinhaEdicaoProdutoFornecedor(pedido, item, indice) {
 
     marcarExInput.addEventListener("change", () => {
         if (marcarExInput.checked) {
-            naoComprarInput.checked = false;
             if (marcarOsInput.checked) {
                 marcarOsInput.checked = false;
+                // Deixa de ser OS: volta à quantidade pedida (a não ser que esteja em "Não comprar").
+                if (!naoComprarInput.checked) quantidadeInput.value = String(quantidadeOriginal);
             }
             faltaInput.value = "0";
-            // Marcar como EX (caro demais) exclui automaticamente da encomenda,
-            // tal como acontece ao marcar OS - mas sem contar como "falta de stock".
-            quantidadeInput.value = "0";
-        } else {
+            // Marcar EX já não tira a figura da encomenda: continua a vir, salvo se "Não comprar".
+        } else if (!naoComprarInput.checked && lerNumeroCampo(quantidadeInput) <= 0) {
             quantidadeInput.value = String(quantidadeOriginal);
         }
         atualizarAjuste();
@@ -1162,7 +1167,7 @@ function montarLinhaEdicaoProdutoFornecedor(pedido, item, indice) {
                 ? "fornecedor-ajuste-os ativo"
                 : "fornecedor-ajuste-os";
         ajuste.textContent = marcarExInput.checked
-            ? `Inicial: ${quantidadeOriginal} | EX`
+            ? `Inicial: ${quantidadeOriginal} | EX${naoComprarInput.checked ? " | Não comprar" : ""}`
             : naoComprarInput.checked
             ? `Inicial: ${quantidadeOriginal} | Não comprar`
             : faltaValor > 0
@@ -1393,7 +1398,18 @@ function analisarLinhaListaExFornecedor(linha, numeroLinha) {
     if (!referencia) {
         return { erro: `linha ${numeroLinha}: referência inválida`, original: linha };
     }
-    return { referencia, original: linha };
+    // Formato do fornecedor: REF  QTD  VALOR (valor da linha em USD = extra pedido pelo fornecedor).
+    let quantidadeEx = null;
+    let valorExUsd = null;
+    if (partes.length >= 2) {
+        const qtd = Math.floor(converterNumeroListaFornecedor(partes[1]));
+        if (qtd > 0) quantidadeEx = qtd;
+    }
+    if (partes.length >= 3) {
+        const valor = converterNumeroListaFornecedor(partes[2]);
+        if (valor > 0) valorExUsd = valor;
+    }
+    return { referencia, quantidadeEx, valorExUsd, original: linha };
 }
 
 function processarLinhasListaExFornecedor(texto) {
@@ -1446,6 +1462,25 @@ function aplicarListaOsNaLinhaEdicaoFornecedor(linha, quantidadeOsIndicada = nul
     return true;
 }
 
+// Soma ao preço de compra o extra EX por unidade (valor da linha em USD ÷ quantidade × câmbio).
+// O preço sem extra fica em data-preco-base-ex, para colar a lista outra vez não somar duas vezes.
+function aplicarPrecoExNaLinhaEdicaoFornecedor(linha, valorExUsd, quantidadeEx, cambio) {
+    const precoInput = linha.querySelector('[data-campo="preco_custo"]');
+    if (!precoInput || !(valorExUsd > 0) || !(cambio > 0)) return null;
+    const quantidadeOriginal = Math.max(0, Math.floor(Number(linha.dataset.quantidadeOriginal || 0)));
+    const unidades = Math.max(1, Math.floor(Number(quantidadeEx || 0)) || quantidadeOriginal || 1);
+    const temBase = linha.dataset.precoBaseEx !== undefined && linha.dataset.precoBaseEx !== "";
+    const base = temBase
+        ? Math.max(0, Number(linha.dataset.precoBaseEx) || 0)
+        : Math.max(0, converterNumeroListaFornecedor(precoInput.value));
+    const extraUnitarioEur = (valorExUsd / unidades) * cambio;
+    const novo = Math.round((base + extraUnitarioEur) * 100) / 100;
+    linha.dataset.precoBaseEx = String(base);
+    linha.dataset.extraExUsd = String(Math.round((valorExUsd / unidades) * 10000) / 10000);
+    precoInput.value = novo.toFixed(2).replace(".", ",");
+    return novo;
+}
+
 function aplicarListaExNaLinhaEdicaoFornecedor(linha) {
     if (linha?.dataset?.removido === "1") return false;
     const quantidadeOriginal = Math.max(0, Math.floor(Number(linha.dataset.quantidadeOriginal || 0)));
@@ -1457,16 +1492,21 @@ function aplicarListaExNaLinhaEdicaoFornecedor(linha) {
     if (!quantidadeInput || !faltaInput || !marcarExInput) return false;
 
     if (removerInput) removerInput.checked = false;
+    const naoComprarInput = linha.querySelector('[data-campo="nao_comprar"]');
+    const eraOs = Boolean(marcarOsInput?.checked);
     if (marcarOsInput) marcarOsInput.checked = false;
     marcarExInput.checked = true;
     faltaInput.value = "0";
-    quantidadeInput.value = "0";
+    // EX já não tira a figura da encomenda: continua a vir (salvo se já estava em "Não comprar").
+    const naoComprar = Boolean(naoComprarInput?.checked);
+    if (naoComprar) quantidadeInput.value = "0";
+    else if (eraOs || Math.floor(Number(quantidadeInput.value || 0)) <= 0) quantidadeInput.value = String(quantidadeOriginal);
     linha.classList.remove("tem-os");
 
     const ajuste = linha.querySelector(".fornecedor-ajuste-os");
     if (ajuste) {
         ajuste.className = "fornecedor-ajuste-os fornecedor-ajuste-ex ativo";
-        ajuste.textContent = `Inicial: ${quantidadeOriginal} | EX`;
+        ajuste.textContent = `Inicial: ${quantidadeOriginal} | EX${naoComprar ? " | Não comprar" : ""}`;
     }
     return true;
 }
@@ -1589,8 +1629,20 @@ async function aplicarListaExNaEdicaoFornecedor() {
             naoEncontradas.push(item.referencia);
             return;
         }
-        aplicar.push({ referencia: item.referencia, linha });
+        aplicar.push({ referencia: item.referencia, linha, quantidadeEx: item.quantidadeEx, valorExUsd: item.valorExUsd });
     });
+
+    const comValor = aplicar.filter((item) => item.valorExUsd > 0);
+    const cambioInput = modal.querySelector("#fornecedor-edicao-ex-cambio");
+    const cambio = converterNumeroListaFornecedor(cambioInput?.value || "");
+    if (comValor.length && !(cambio > 0)) {
+        definirStatusEdicaoFornecedor(status, "erro", "A lista EX traz valores em USD: preenche o câmbio (1 USD = ? €) para somar o extra ao preço de compra.");
+        cambioInput?.focus();
+        return;
+    }
+    if (cambio > 0) {
+        try { localStorage.setItem("fp_fornecedor_ex_cambio", String(cambio)); } catch (erro) { /* sem armazenamento */ }
+    }
 
     const avisos = [];
     if (naoEncontradas.length) {
@@ -1609,22 +1661,24 @@ async function aplicarListaExNaEdicaoFornecedor() {
     }
 
     if (!(await mostrarConfirmacaoSite(
-        `Marcar ${aplicar.length} figura(s) como EX?\n\nEssas figuras vão sair do “a receber” sem criar OS/Falta.${avisos.length ? "\n\nAtenção: " + avisos.join(" | ") : ""}`,
+        `Marcar ${aplicar.length} figura(s) como EX?\n\nContinuam na encomenda (para não comprar, marca também “Não comprar” na figura).${comValor.length ? `\n\n${comValor.length} com valor do fornecedor: o extra por unidade (USD × ${cambio.toLocaleString("pt-PT", { maximumFractionDigits: 4 })}) é somado ao preço de compra.` : ""}${avisos.length ? "\n\nAtenção: " + avisos.join(" | ") : ""}`,
         { titulo: "Confirmar lista EX", textoConfirmar: "Marcar EX", textoCancelar: "Fechar" }
     ))) {
         return;
     }
 
     const aplicadas = [];
+    let comPreco = 0;
     aplicar.forEach((item) => {
         if (aplicarListaExNaLinhaEdicaoFornecedor(item.linha)) {
             aplicadas.push(item.referencia);
+            if (item.valorExUsd > 0 && aplicarPrecoExNaLinhaEdicaoFornecedor(item.linha, item.valorExUsd, item.quantidadeEx, cambio) !== null) comPreco += 1;
         }
     });
     definirStatusEdicaoFornecedor(
         status,
         avisos.length ? "aviso" : "sucesso",
-        `${aplicadas.length} figura(s) marcada(s) como EX (removidas do a receber sem OS).${avisos.length ? " " + avisos.join(" | ") : ""}`
+        `${aplicadas.length} figura(s) marcada(s) como EX${comPreco ? `, ${comPreco} com o preço do fornecedor somado` : ""}. Clica em Gravar para guardar.${avisos.length ? " " + avisos.join(" | ") : ""}`
     );
 }
 
@@ -1805,7 +1859,7 @@ function prepararBlocosAoAbrirEdicaoFornecedor(modal, pedido) {
 function garantirModalEdicaoFornecedor() {
     let modal = document.getElementById('fornecedor-edicao-modal');
     // Recria se faltar alguma secção nova (modal antigo em memória)
-    if (modal && (!modal.querySelector('#fornecedor-edicao-lista-os') || !modal.querySelector('#fornecedor-edicao-lista-ex') || !modal.querySelector('#fornecedor-edicao-total-eur') || !modal.querySelector('#fornecedor-edicao-total-compra-usd') || !modal.querySelector('#fornecedor-edicao-os-total-compra-eur') || !modal.querySelector('#fornecedor-edicao-pagamento-5-eur') || !modal.querySelector('#fornecedor-edicao-bloco-listas'))) {
+    if (modal && (!modal.querySelector('#fornecedor-edicao-lista-os') || !modal.querySelector('#fornecedor-edicao-lista-ex') || !modal.querySelector('#fornecedor-edicao-ex-cambio') || !modal.querySelector('#fornecedor-edicao-total-eur') || !modal.querySelector('#fornecedor-edicao-total-compra-usd') || !modal.querySelector('#fornecedor-edicao-os-total-compra-eur') || !modal.querySelector('#fornecedor-edicao-pagamento-5-eur') || !modal.querySelector('#fornecedor-edicao-bloco-listas'))) {
         modal.remove();
         modal = null;
     }
@@ -1871,8 +1925,9 @@ function garantirModalEdicaoFornecedor() {
                                 </div>
                             </section>
                             <section class="fornecedor-edicao-painel-lista fornecedor-lista-ex-edicao" data-painel="ex" aria-label="Lista EX enviada pelo fornecedor" hidden>
-                                <p class="fornecedor-custo-real-ajuda">Referências que o fornecedor indicou como EX. Saem do a receber sem criar OS.</p>
-                                <textarea id="fornecedor-edicao-lista-ex" rows="5" placeholder="Ex.:&#10;AF301&#10;PG634"></textarea>
+                                <p class="fornecedor-custo-real-ajuda">Cola a lista EX do fornecedor: REF, QTD e VALOR (USD da linha). As figuras ficam marcadas EX e continuam a vir; o extra por unidade é somado ao preço de compra. Para não comprar, marca também “Não comprar” na figura.</p>
+                                <label class="fornecedor-edicao-ex-cambio">1 USD = <input type="text" id="fornecedor-edicao-ex-cambio" inputmode="decimal" autocomplete="off" placeholder="0,9132" size="7"> €</label>
+                                <textarea id="fornecedor-edicao-lista-ex" rows="5" placeholder="Ex.:&#10;XH1833	5	10&#10;WM2166	3	2.1&#10;(só a referência: marca EX sem mudar o preço)"></textarea>
                                 <div class="fornecedor-lista-final-acoes">
                                     <button type="button" id="fornecedor-edicao-aplicar-lista-ex" class="wallapop-botao-destaque">Marcar EX</button>
                                 </div>
@@ -2047,6 +2102,10 @@ function abrirEdicaoPedidoFornecedor(id) {
     if (totalCompraEur) totalCompraEur.value = '';
     const listaEx = modal.querySelector('#fornecedor-edicao-lista-ex');
     if (listaEx) listaEx.value = '';
+    const cambioEx = modal.querySelector('#fornecedor-edicao-ex-cambio');
+    if (cambioEx && !cambioEx.value) {
+        try { cambioEx.value = String(localStorage.getItem('fp_fornecedor_ex_cambio') || '').replace('.', ','); } catch (erro) { /* sem armazenamento */ }
+    }
 
     renderizarItensEdicaoPedidoFornecedor(modal, pedido, pedido.itens);
     prepararBlocosAoAbrirEdicaoFornecedor(modal, pedido);
@@ -2073,11 +2132,20 @@ function lerItensEditadosPedidoFornecedor(pedido, modal) {
         if (!item) return null;
         const remover = linha.querySelector('[data-campo="remover"]')?.checked;
         if (remover) return null;
-        const quantidade = Math.max(0, Math.floor(Number(linha.querySelector('[data-campo="quantidade"]')?.value || 0)));
-        const quantidadeOriginal = Math.max(quantidade, Math.floor(Number(item.quantidade_original ?? item.quantidade ?? quantidade) || quantidade));
+        const quantidadeLida = Math.max(0, Math.floor(Number(linha.querySelector('[data-campo="quantidade"]')?.value || 0)));
+        const quantidadeOriginal = Math.max(quantidadeLida, Math.floor(Number(item.quantidade_original ?? item.quantidade ?? quantidadeLida) || quantidadeLida));
         const marcarEx = Boolean(linha.querySelector('[data-campo="marcar_ex"]')?.checked);
         const marcarOs = Boolean(linha.querySelector('[data-campo="marcar_os"]')?.checked) && !marcarEx;
-        const marcarNaoComprar = Boolean(linha.querySelector('[data-campo="nao_comprar"]')?.checked) && !marcarEx && !marcarOs;
+        const naoComprarMarcado = Boolean(linha.querySelector('[data-campo="nao_comprar"]')?.checked) && !marcarOs;
+        const marcarNaoComprar = naoComprarMarcado && !marcarEx;
+        // EX + Não comprar: fica EX com 0 a receber (o resto do site já trata EX sem quantidade como não comprada).
+        const exNaoComprar = naoComprarMarcado && marcarEx;
+        const precoBaseExLinha = linha.dataset.precoBaseEx;
+        const extraExUsdLinha = Number(linha.dataset.extraExUsd || 0);
+        const camposPrecoEx = marcarEx && precoBaseExLinha !== undefined && precoBaseExLinha !== ""
+            ? { preco_base_ex: Number(precoBaseExLinha), extra_ex_usd: extraExUsdLinha > 0 ? extraExUsdLinha : (item.extra_ex_usd ?? null) }
+            : {};
+        const quantidade = exNaoComprar ? 0 : quantidadeLida;
         if (marcarNaoComprar) {
             const produtoNc = obterProdutoParaPedidoFornecedor(item) || item;
             const precoNc = Math.max(0, Number(String(linha.querySelector('[data-campo="preco_custo"]')?.value || '').replace(',', '.')) || 0);
@@ -2146,6 +2214,7 @@ function lerItensEditadosPedidoFornecedor(pedido, modal) {
             origem_ajuste: continuarIgnoradoLista ? 'ignorado-lista' : (['ignorado-lista', 'nao-comprar'].includes(item.origem_ajuste) ? '' : item.origem_ajuste || ''),
             data_origem_ajuste: continuarIgnoradoLista ? (item.data_origem_ajuste || dataOsAgoraFornecedor()) : (['ignorado-lista', 'nao-comprar'].includes(item.origem_ajuste) ? null : item.data_origem_ajuste || null),
             marcado_ex: marcarEx,
+            ...camposPrecoEx,
             recebido: Math.min(recebido, quantidadeFinal)
         };
     }).filter(item => item && (Number(item.quantidade || 0) > 0 || Number(item.falta_os || 0) > 0 || item.marcado_ex || itemIgnoradoListaEdicaoFornecedor(item) || itemPedidoNaoComprarFornecedor(item)));
@@ -2189,7 +2258,9 @@ function pedidoTemItensAlteradosEdicaoFornecedor(pedido, modal) {
         const marcarOs = Boolean(linha.querySelector('[data-campo="marcar_os"]')?.checked) && !marcarEx;
         const marcarNaoComprar = Boolean(linha.querySelector('[data-campo="nao_comprar"]')?.checked);
 
-        return marcarNaoComprar !== itemPedidoNaoComprarFornecedor(item)
+        const naoComprarAtual = itemPedidoNaoComprarFornecedor(item) || (itemMarcadoEx && quantidadeAtual <= 0 && quantidadeOriginal > 0);
+        return marcarNaoComprar !== naoComprarAtual
+            || String(linha.dataset.precoBaseEx ?? "") !== String(item.preco_base_ex ?? "")
             || obterInteiroCampoEdicaoFornecedor(linha, "quantidade") !== Math.floor(quantidadeAtual)
             || obterInteiroCampoEdicaoFornecedor(linha, "falta_os") !== Math.floor(faltaAtual)
             || obterPrecoCampoEdicaoFornecedor(linha) !== obterPrecoItemEdicaoFornecedor(item)
