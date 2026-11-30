@@ -4792,6 +4792,16 @@ async function sincronizarHistoricoPedidosFornecedor(itens, fornecedorNome, opco
         const eraEx = itemPedidoEstaExFornecedor(anterior);
         const agoraOs = !agoraEx && (faltaOs > 0 || estadoItem === "OS");
 
+        // Ao editar, só mexe na ficha das figuras que mudaram nesta edição (EX/OS, quantidade ou falta).
+        // Antes gravava todas as EX/OS da encomenda, uma a uma, e voltava a pôr a data de hoje no histórico.
+        if (modo === "editar" && anterior) {
+            const qtdAnterior = Math.max(0, Number(anterior?.quantidade || 0));
+            const faltaAnterior = Math.max(0, Number(anterior?.falta_os || 0));
+            if (eraEx === agoraEx && eraOs === agoraOs && qtdAnterior === quantidade && faltaAnterior === faltaOs) {
+                continue;
+            }
+        }
+
         let fornecedores = obterObjetoFornecedoresProduto(produtoAtual);
         const chaveNormalizada = normalizarChaveFornecedor(fornecedorNome);
         const chaveExistente = Object.keys(fornecedores).find(chave => normalizarChaveFornecedor(chave) === chaveNormalizada);
@@ -4985,6 +4995,15 @@ async function sincronizarPrecoCompraProdutosFornecedor(itens, fornecedorNome = 
         const atualizarGeral = podeSubstituirPrecoGeral(produtoAntes);
         const atualizarFornecedor = podeSubstituirEntrada(entradaFornecedor(produtoAntes));
         if (!atualizarGeral && !atualizarFornecedor) continue;
+        // Já está tudo igual na ficha (mesmo preço desta encomenda): não grava outra vez.
+        const entradaAtualPreco = entradaFornecedor(produtoAntes);
+        const fornecedorJaIgual = !atualizarFornecedor || Boolean(entradaAtualPreco && typeof entradaAtualPreco === "object"
+            && !entradaAtualPreco.preco_estimado
+            && Math.abs(Number(entradaAtualPreco.preco_compra || 0) - precoCompra) < 0.005
+            && (!idPedido || String(entradaAtualPreco.pedido_preco_compra || "") === idPedido)
+            && String(entradaAtualPreco.data_preco_compra || "") === String(dataPreco || entradaAtualPreco.data_preco_compra || ""));
+        const geralJaIgual = !atualizarGeral || Math.abs(Number(produtoAntes?.preco_compra || 0) - precoCompra) < 0.005;
+        if (fornecedorJaIgual && geralJaIgual) continue;
         let idAtualizado = String(produtoAtual.id);
         if (atualizarGeral) {
             const { data, error } = await fornecedoresClient.rpc("atualizar_preco_compra_produto_admin", {
@@ -5059,7 +5078,11 @@ async function sincronizarPrecoCompraProdutosFornecedor(itens, fornecedorNome = 
                 : produto);
             produtoLocal = { ...produtoLocal, preco_compra: precoEstimado };
         }
-        if (!podeSubstituirEntrada(entradaFornecedor(produtoLocal))) continue;
+        const entradaEstimada = entradaFornecedor(produtoLocal);
+        if (!podeSubstituirEntrada(entradaEstimada)) continue;
+        if (entradaEstimada && typeof entradaEstimada === "object" && entradaEstimada.preco_estimado
+            && Math.abs(Number(entradaEstimada.preco_compra || 0) - precoEstimado) < 0.005
+            && (!idPedido || String(entradaEstimada.pedido_preco_compra || "") === idPedido)) continue;
         const fornecedoresAtualizados = definirPrecoCompraFornecedorNoProduto(produtoLocal, fornecedorNome, precoEstimado, dataPreco, null, { estimado: true, pedidoId: idPedido });
         if (!fornecedoresAtualizados) continue;
         const { error: erroEstimado } = await fornecedoresClient.rpc("atualizar_fornecedores_produto_admin", {
