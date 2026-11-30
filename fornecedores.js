@@ -5624,7 +5624,8 @@ function renderizarPedidoFornecedorProdutosTabela(caixa, pedido) {
         if (marcadoEx) {
             const exSpan = document.createElement("span");
             exSpan.className = "fornecedor-ajuste-os fornecedor-ajuste-ex ativo";
-            exSpan.textContent = "EX";
+            // EX sem unidades a receber = não comprada (EX + Não comprar).
+            exSpan.textContent = itemPedidoExNaoCompradoFornecedor(item) ? "EX (não comprada)" : "EX";
             origemCelula.appendChild(exSpan);
             // Debaixo do EX vai a data em que foi marcado EX (não a data da substituição).
             const dataEx = obterDataExItemPedidoFornecedor(item, produtoAtual, pedido.fornecedor);
