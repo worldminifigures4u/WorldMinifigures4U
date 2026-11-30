@@ -738,8 +738,8 @@ function garantirFichaProdutoEstatisticas() {
     if (window.MapasProdutoModal) return Promise.resolve();
     if (!promessaFichaProdutoEstatisticas) {
         promessaFichaProdutoEstatisticas = Promise.all([
-            carregarRecursoEstatisticas('css', 'fornecedores-mapas.css?v=20261118-botoes-preco'),
-            carregarRecursoEstatisticas('js', 'mapas-produto-modal.js?v=20261130-ex-ficha')
+            carregarRecursoEstatisticas('css', 'fornecedores-mapas.css?v=20261130-ex-laranja'),
+            carregarRecursoEstatisticas('js', 'mapas-produto-modal.js?v=20261130-ex-laranja')
         ]).catch(erro => {
             promessaFichaProdutoEstatisticas = null;
             throw erro;

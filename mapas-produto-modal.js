@@ -1475,7 +1475,7 @@ function renderizarHistoricoEncomendasFornecedorMapa(conteudo, produto, pedidos)
         const estadoTexto = emFalta && !naoComprada
             ? "Sem stock no fornecedor"
             : emEx
-                ? "Preço muito alto neste fornecedor (EX)"
+                ? "Não comprada (EX)"
                 : naoComprada
                     ? "Não comprada"
                     : (pedido.estado || "—");

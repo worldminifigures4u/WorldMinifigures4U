@@ -1520,6 +1520,10 @@ html.admin-light-mode body.cabecalho-com-admin .mapas-produto-historico-rececoes
     color:var(--fp-light-perigo, #b42318) !important;
 }
 
+html.admin-light-mode body.cabecalho-com-admin .mapas-produto-historico-rececoes-tabela tr.mapas-produto-historico-ex td{
+    color:#c2410c !important;
+}
+
 html.admin-light-mode body.cabecalho-com-admin .mapas-produto-fornecedor-historico{
     background:#f8fafc !important;
     border-color:#d7dee8 !important;

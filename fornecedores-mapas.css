@@ -3240,6 +3240,11 @@ body.mapas-produto-galeria-aberta {
     color: var(--fp-cor-erro, #ff6b6b);
 }
 
+/* EX não comprada: laranja dos EX */
+.mapas-produto-historico-rececoes-tabela tr.mapas-produto-historico-ex td {
+    color: #ff9f1c;
+}
+
 .mapas-produto-upload-bloco {
     display: grid;
     gap: 8px;

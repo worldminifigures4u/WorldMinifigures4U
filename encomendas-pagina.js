@@ -23,7 +23,7 @@
                 return carregarScript('paises-cliente.js?v=20261116-ficha-nome-pais-perfil');
             })
             .then(function () {
-                return carregarScript('encomendas.js?v=20261130-ex-ficha');
+                return carregarScript('encomendas.js?v=20261130-ex-laranja');
             });
 
         return promessaEncomendasJs;
