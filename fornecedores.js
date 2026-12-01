@@ -1271,6 +1271,12 @@ function serializarItemPedidoFornecedor(item) {
         ...(Number(normalizado.preco_estimado_eur) > 0 ? { preco_estimado_eur: Number(normalizado.preco_estimado_eur) } : {}),
         ...(normalizado.custo_eur_confirmado === true ? { custo_eur_confirmado: true } : {}),
         ...(normalizado.conjunto_extra === true ? { conjunto_extra: true } : {}),
+        // EX: marca e preço do fornecedor (base sem o extra + extra por unidade em USD), para colar
+        // a lista EX outra vez não somar o extra duas vezes.
+        ...(normalizado.marcado_ex === true ? { marcado_ex: true } : {}),
+        ...(normalizado.preco_base_ex !== undefined && normalizado.preco_base_ex !== null && normalizado.preco_base_ex !== ""
+            && Number.isFinite(Number(normalizado.preco_base_ex)) ? { preco_base_ex: Number(normalizado.preco_base_ex) } : {}),
+        ...(Number(normalizado.extra_ex_usd) > 0 ? { extra_ex_usd: Number(normalizado.extra_ex_usd) } : {}),
         ...(Number.isFinite(Number(normalizado.preco_custo_figura)) && normalizado.preco_custo_figura !== undefined && normalizado.preco_custo_figura !== null
             ? { preco_custo_figura: Number(normalizado.preco_custo_figura) } : {}),
         ...(Number.isFinite(Number(normalizado.preco_custo_portes)) && normalizado.preco_custo_portes !== undefined && normalizado.preco_custo_portes !== null
