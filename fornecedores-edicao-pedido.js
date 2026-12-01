@@ -1462,6 +1462,26 @@ function aplicarListaOsNaLinhaEdicaoFornecedor(linha, quantidadeOsIndicada = nul
     return true;
 }
 
+// Preço normal de uma figura nesta encomenda: "Preço por figura €" se preenchido; senão o preço
+// mais usado nas figuras não EX com preço (ex. Lote 50 = 0,57 €).
+function obterPrecoBaseHabitualEdicaoFornecedor(contexto) {
+    const precoFixo = converterNumeroListaFornecedor(contexto?.querySelector?.("#fornecedor-edicao-os-preco-unitario-eur")?.value || "");
+    if (precoFixo > 0) return precoFixo;
+    const contagem = new Map();
+    (contexto?.querySelectorAll?.(".fornecedor-edicao-produto") || []).forEach((linha) => {
+        if (linha.dataset.removido === "1") return;
+        if (linha.querySelector('[data-campo="marcar_ex"]')?.checked) return;
+        const preco = Math.round(converterNumeroListaFornecedor(linha.querySelector('[data-campo="preco_custo"]')?.value || "") * 100) / 100;
+        if (preco > 0) contagem.set(preco, (contagem.get(preco) || 0) + 1);
+    });
+    let melhor = 0;
+    let vezes = 0;
+    contagem.forEach((total, preco) => {
+        if (total > vezes) { melhor = preco; vezes = total; }
+    });
+    return melhor;
+}
+
 // Soma ao preço de compra o extra EX por unidade (valor da linha em USD ÷ quantidade × câmbio).
 // O preço sem extra fica em data-preco-base-ex, para colar a lista outra vez não somar duas vezes.
 function aplicarPrecoExNaLinhaEdicaoFornecedor(linha, valorExUsd, quantidadeEx, cambio) {
@@ -1469,10 +1489,14 @@ function aplicarPrecoExNaLinhaEdicaoFornecedor(linha, valorExUsd, quantidadeEx, 
     if (!precoInput || !(valorExUsd > 0) || !(cambio > 0)) return null;
     const quantidadeOriginal = Math.max(0, Math.floor(Number(linha.dataset.quantidadeOriginal || 0)));
     const unidades = Math.max(1, Math.floor(Number(quantidadeEx || 0)) || quantidadeOriginal || 1);
+    // Base guardada de uma aplicação anterior (pode ser 0 se a figura não tinha preço: aí usa o habitual).
     const temBase = linha.dataset.precoBaseEx !== undefined && linha.dataset.precoBaseEx !== "";
-    const base = temBase
+    let base = temBase
         ? Math.max(0, Number(linha.dataset.precoBaseEx) || 0)
         : Math.max(0, converterNumeroListaFornecedor(precoInput.value));
+    // Figura sem preço (ex. substituta acabada de juntar): a base é o preço habitual da encomenda,
+    // senão o extra era somado a 0 €.
+    if (!(base > 0)) base = obterPrecoBaseHabitualEdicaoFornecedor(linha.closest("#fornecedor-edicao-modal") || document);
     const extraUnitarioEur = (valorExUsd / unidades) * cambio;
     const novo = Math.round((base + extraUnitarioEur) * 100) / 100;
     linha.dataset.precoBaseEx = String(base);
