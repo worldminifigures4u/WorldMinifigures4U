@@ -1236,3 +1236,9 @@ grant execute on function public.todocoleccion_anular_encomenda(bigint) to servi
 alter table public.todocoleccion_encomendas drop constraint todocoleccion_encomendas_situacao_check;
 alter table public.todocoleccion_encomendas add constraint todocoleccion_encomendas_situacao_check
   check (situacao = any (array['importada','ja_registada','anulada','erro','anulada_rever','anulacao_pendente']));
+
+-- 2026-12-01: o todocoleccion deixa de contar "caixote recebido" (pedido do Rui).
+-- Lotes novos só com stock do site > 0, e as unidades dos lotes = stock do site.
+-- todocoleccion_criar_lotes_novos: 'stock_para_venda(p.id) > 0' -> 'coalesce(p.stock, 0) > 0'
+-- todocoleccion_lotes_sincronizar_v2: 'stock_para_venda(p.id) as v' -> 'greatest(coalesce(p.stock, 0), 0) as v'
+-- (stock_para_venda continua a existir, mas o todocoleccion já não a usa.)
