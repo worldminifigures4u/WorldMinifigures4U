@@ -1707,3 +1707,22 @@ html.admin-light-mode .plataforma-aviso-pais-perfil{
     width:auto;
     white-space:nowrap;
 }
+
+/* Revisão da lista: encomendas a fornecedores a caminho da figura sem stock (linha inteira por baixo). */
+.plataforma-aviso-stock-linha{
+    flex-wrap:wrap;
+}
+.plataforma-aviso-stock-caminho{
+    flex-basis:100%;
+    font-size:12px;
+    opacity:.85;
+    line-height:1.4;
+}
+.plataforma-aviso-stock-caminho.tem-encomendas{
+    color:#86efac;
+    opacity:1;
+    font-weight:600;
+}
+html.admin-light-mode .plataforma-aviso-stock-caminho.tem-encomendas{
+    color:#15803d;
+}

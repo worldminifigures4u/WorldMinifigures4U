@@ -2112,8 +2112,12 @@ function abrirRevisaoListaProdutosPlataforma() {
                 criarBotaoAvisoStockPlataforma(produtoSelecionado, `Pedido na análise da lista: ${linha.original}`),
                 criarBotaoFaltaNasNotasPlataforma(produtoSelecionado, notasArea)
             );
-            avisoStock.append(texto, botoesStock);
+            const caminho = document.createElement('div');
+            caminho.className = 'plataforma-aviso-stock-caminho';
+            caminho.textContent = 'A ver encomendas a fornecedores...';
+            avisoStock.append(texto, botoesStock, caminho);
             item.appendChild(avisoStock);
+            preencherEncomendasACaminhoPlataforma(caminho, produtoSelecionado);
         };
         select.onchange = () => {
             item.classList.toggle('estado-rever', !select.value);
@@ -2472,6 +2476,76 @@ function criarBotaoAvisoStockPlataforma(produto, nota = "") {
         guardarAvisoStockPlataforma(produto, botao, nota);
     });
     return botao;
+}
+
+// Encomendas a fornecedores (carregadas uma vez por página) para dizer se a figura sem stock vem a caminho.
+let encomendasFornecedorPlataformaPromessa = null;
+function carregarEncomendasFornecedorPlataforma() {
+    if (!encomendasFornecedorPlataformaPromessa) {
+        encomendasFornecedorPlataformaPromessa = wallapopClient.rpc('listar_encomendas_fornecedores_admin')
+            .then(({ data, error }) => {
+                if (error) throw error;
+                return Array.isArray(data) ? data : [];
+            })
+            .catch(erro => {
+                encomendasFornecedorPlataformaPromessa = null;
+                throw erro;
+            });
+    }
+    return encomendasFornecedorPlataformaPromessa;
+}
+
+function obterItensEncomendaFornecedorPlataforma(pedido) {
+    let itens = pedido?.itens || [];
+    if (typeof itens === 'string') {
+        try { itens = JSON.parse(itens); } catch (_) { itens = []; }
+    }
+    return Array.isArray(itens) ? itens : [];
+}
+
+// Linhas ainda por receber desta figura: encomendas a preparar, encomendadas ou com o caixote por dar entrada.
+function obterEncomendasACaminhoPlataforma(produto, pedidos) {
+    const id = String(produto?.id || '');
+    const sku = String(produto?.sku || '').trim().toUpperCase();
+    const linhas = [];
+    (pedidos || []).forEach(pedido => {
+        const estado = String(pedido?.estado || '').trim().toLowerCase();
+        if (estado === 'recebida' || estado === 'cancelada') return;
+        obterItensEncomendaFornecedorPlataforma(pedido).forEach(item => {
+            const mesmo = (id && String(item?.id ?? '') === id)
+                || (sku && String(item?.sku || '').trim().toUpperCase() === sku);
+            if (!mesmo) return;
+            const quantidade = Math.max(0, Math.floor(Number(item?.quantidade || 0)));
+            const recebido = Math.max(0, Math.floor(Number(item?.recebido || 0)));
+            const falta = quantidade - recebido;
+            if (falta <= 0) return;
+            linhas.push({ pedido, falta, data: pedido.data_encomendada || pedido.criado_em || '' });
+        });
+    });
+    return linhas.sort((a, b) => new Date(b.data || 0) - new Date(a.data || 0));
+}
+
+async function preencherEncomendasACaminhoPlataforma(caixa, produto) {
+    try {
+        const linhas = obterEncomendasACaminhoPlataforma(produto, await carregarEncomendasFornecedorPlataforma());
+        caixa.replaceChildren();
+        if (!linhas.length) {
+            caixa.textContent = 'Nenhuma encomenda a fornecedor a caminho.';
+            return;
+        }
+        caixa.classList.add('tem-encomendas');
+        linhas.forEach(({ pedido, falta, data }) => {
+            const linha = document.createElement('div');
+            const dataTexto = data ? new Date(data).toLocaleDateString('pt-PT') : '';
+            const estado = String(pedido.estado || '').trim();
+            const estadoTexto = estado.toLowerCase() === 'caixote recebido' ? 'Caixote recebido (por dar entrada)' : estado;
+            linha.textContent = `A caminho: ${falta} un. · ${pedido.fornecedor || '—'} · ${pedido.codigo || pedido.referencia || '—'} · ${estadoTexto}${dataTexto ? ` desde ${dataTexto}` : ''}`;
+            caixa.appendChild(linha);
+        });
+    } catch (erro) {
+        console.warn('Nao foi possivel ler as encomendas a fornecedores.', erro);
+        caixa.textContent = 'Não foi possível ver as encomendas a fornecedores.';
+    }
 }
 
 // Acrescenta o nome da figura em falta às "Notas da encomenda" da revisão da lista (sem repetir).
