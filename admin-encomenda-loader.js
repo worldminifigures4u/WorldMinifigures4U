@@ -29,7 +29,7 @@
                     return carregarScript('morada-formato.js?v=20260713-morada-formatada');
                 })
                 .then(function () {
-                    return carregarScript('admin-encomenda-vista.js?v=20261128-whatsapp-olx');
+                    return carregarScript('admin-encomenda-vista.js?v=20261202-pedir-seguimento');
                 });
         }
         return promessaVista;

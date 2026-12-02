@@ -2819,10 +2819,15 @@ window.AdminEncomendaVista = (function () {
 
         let codigoSeguimentoPendente = null;
 
-        // Todocoleccion: sem código de seguimento o lote não fica marcado como enviado no TC
-        // nem o comprador recebe a mensagem com o seguimento. Pede o código antes de mudar.
+        // Envios com seguimento: pede o código antes de passar a Enviado/Concluído.
+        // Todocoleccion: sem ele o lote não fica marcado como enviado no TC nem o comprador recebe o seguimento.
+        // Wallapop e Vinted: o envio é tratado pela plataforma (não pede).
+        const origemEncomenda = String(encomenda.origem || "");
+        const ehTodocoleccion = origemEncomenda === "Todocoleccion";
+        const metodoComSeguimento = ["ctt_registado", "inpost_registado", "ctt_azul_internacional"]
+            .includes(normalizarTextoEnvio(encomenda.metodo_envio).replace(/\s+/g, "_"));
         if (
-            String(encomenda.origem || "") === "Todocoleccion"
+            (ehTodocoleccion || (metodoComSeguimento && !["Wallapop", "Vinted"].includes(origemEncomenda)))
             && (estado === "Enviado" || estado === "Concluído")
             && estadoAnterior !== estado
             && !String(encomenda.codigo_seguimento || "").trim()
@@ -2830,8 +2835,10 @@ window.AdminEncomendaVista = (function () {
         ) {
             const codigoEncomenda = encomenda.codigo_encomenda || encomenda.id || "";
             const resposta = await pedirTextoSite(
-                `Encomenda ${codigoEncomenda} (Todocoleccion) · ${obterRotuloEnvioRegistado(encomenda)}\n`
-                + "Indique o código de seguimento. Sem ele, a venda não fica marcada como enviada no Todocoleccion e o comprador não recebe o número de seguimento.",
+                `Encomenda ${codigoEncomenda} (${origemEncomenda || "Site"}) · ${obterRotuloEnvioRegistado(encomenda)}\n`
+                + (ehTodocoleccion
+                    ? "Indique o código de seguimento. Sem ele, a venda não fica marcada como enviada no Todocoleccion e o comprador não recebe o número de seguimento."
+                    : "Indique o código de seguimento deste envio."),
                 "",
                 { titulo: "Falta o código de seguimento", textoConfirmar: "Gravar", textoCancelar: "Fechar" }
             );
@@ -2843,7 +2850,8 @@ window.AdminEncomendaVista = (function () {
             if (codigo) {
                 codigoSeguimentoPendente = codigo;
             } else if (!(await mostrarConfirmacaoSite(
-                `Mudar a encomenda ${codigoEncomenda} para «${estado}» sem código de seguimento?\n\nNo Todocoleccion continuará por marcar como enviada.`,
+                `Mudar a encomenda ${codigoEncomenda} para «${estado}» sem código de seguimento?`
+                + (ehTodocoleccion ? "\n\nNo Todocoleccion continuará por marcar como enviada." : ""),
                 { titulo: "Sem código de seguimento", textoConfirmar: "Mudar sem código", textoCancelar: "Voltar" }
             ))) {
                 select.value = estadoAnterior;
