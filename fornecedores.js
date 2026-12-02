@@ -91,7 +91,7 @@ function garantirFornecedoresProdutoModal() {
     if (window.FornecedoresProdutoModal) return Promise.resolve();
     if (!__fornecedoresProdutoPromessa) {
         prepararContextoProdutoFornecedor();
-        __fornecedoresProdutoPromessa = carregarScriptAdmin("mapas-produto-modal.js?v=20261202-ex-caracteristica")
+        __fornecedoresProdutoPromessa = carregarScriptAdmin("mapas-produto-modal.js?v=20261202-os-barra-ex")
             .then(function () {
                 window.FornecedoresProdutoModal = {
                     abrir: function () {
@@ -1885,7 +1885,7 @@ function normalizarMarcacaoFornecedor(valor) {
         desde: historico[0]?.data || null,
         datas,
         historico,
-        texto: ex && tipo !== "ex" ? (tipo === "disponivel" && (!textoBase || textoBase === "Disponível") ? "EX" : `${textoBase} · EX`) : textoBase
+        texto: ex && tipo !== "ex" ? (tipo === "disponivel" && (!textoBase || textoBase === "Disponível") ? "EX" : `${textoBase}/EX`) : textoBase
     };
 }
 
@@ -1906,7 +1906,7 @@ function definirCaracteristicaExMarcacao(valor, ligar) {
 function formatarValorFornecedorParaInput(valor) {
     const texto = formatarValorFornecedorParaInputBase(valor);
     if (!marcacaoTemCaracteristicaEx(valor) || String(texto).toUpperCase() === "EX") return texto;
-    return texto ? `${texto} · EX` : "EX";
+    return texto ? `${texto}/EX` : "EX";
 }
 
 function formatarValorFornecedorParaInputBase(valor) {
@@ -2128,8 +2128,11 @@ function criarMarcacaoOsFornecedor(valorAnterior, novaData = dataOsAgoraForneced
 }
 
 function parseValorMarcacaoFornecedorInput(texto, valorAnterior) {
-    const ligarEx = /(^|[^A-Z])EX([^A-Z]|$)/i.test(String(texto || ""));
-    const resultado = parseValorMarcacaoFornecedorInputBase(String(texto || "").replace(/\s*[·+,/]\s*EX\s*$/i, ""), valorAnterior);
+    // "OS/EX", "EX/OS", "os ex", "OS + EX": o EX liga a característica; o resto é o estado.
+    const partes = String(texto || "").split(/[\s·+,/]+/).filter(Boolean);
+    const ligarEx = partes.some((parte) => parte.toUpperCase() === "EX");
+    const semEx = partes.filter((parte) => parte.toUpperCase() !== "EX").join(" ");
+    const resultado = parseValorMarcacaoFornecedorInputBase(ligarEx && !semEx ? "EX" : semEx, valorAnterior);
     if (resultado && typeof resultado === "object") return definirCaracteristicaExMarcacao(resultado, ligarEx);
     if (ligarEx) return { estado: "EX", ex: true, historico: [], datas: [], desde: null };
     return resultado;
@@ -2236,7 +2239,7 @@ function criarBlocoHistoricoFornecedorFicha(form, id, rotulo, valor, opcoes = {}
     input.name = id;
     input.type = "text";
     input.value = formatarValorFornecedorParaInput(valor);
-    input.placeholder = "OS, EX, OS · EX, Solicitada, Encomendada ou vazio";
+    input.placeholder = "OS, EX, OS/EX, Solicitada, Encomendada ou vazio";
     input.dataset.historicoLimpo = "0";
     // Persistir limpeza (OS sem data) ou consolidação Encomendada+OS → Encomendada / OS
     const precisaPersistirHistorico = tinhaOsSemData

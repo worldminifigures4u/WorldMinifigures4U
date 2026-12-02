@@ -739,7 +739,7 @@ function garantirFichaProdutoEstatisticas() {
     if (!promessaFichaProdutoEstatisticas) {
         promessaFichaProdutoEstatisticas = Promise.all([
             carregarRecursoEstatisticas('css', 'fornecedores-mapas.css?v=20261130-compradas'),
-            carregarRecursoEstatisticas('js', 'mapas-produto-modal.js?v=20261202-ex-caracteristica')
+            carregarRecursoEstatisticas('js', 'mapas-produto-modal.js?v=20261202-os-barra-ex')
         ]).catch(erro => {
             promessaFichaProdutoEstatisticas = null;
             throw erro;
