@@ -578,6 +578,13 @@ async function carregarFichasFornecedoresMapa(forcar = false) {
 }
 
 function obterEstadoFornecedorEdicaoMapa(valor) {
+    const texto = obterEstadoFornecedorEdicaoMapaBase(valor);
+    const ex = valor && typeof valor === "object" && !Array.isArray(valor) ? valor.ex === true : false;
+    if (!ex || String(texto).toUpperCase() === "EX") return texto;
+    return texto ? `${texto} · EX` : "EX";
+}
+
+function obterEstadoFornecedorEdicaoMapaBase(valor) {
     if (valor && typeof valor === "object" && !Array.isArray(valor)) {
         if (valor.marcacao_atual_limpa === true) return "";
         const estado = String(valor.estado || valor.marcacao || valor.status || "").trim();
@@ -669,7 +676,7 @@ function criarBlocoFornecedorFallbackMapa(form, id, rotulo, valor, opcoes = {}) 
     input.name = id;
     input.type = "text";
     input.value = obterEstadoFornecedorEdicaoMapa(valor);
-    input.placeholder = "OS, EX, Solicitada, Encomendada ou vazio";
+    input.placeholder = "OS, EX, OS · EX, Solicitada, Encomendada ou vazio";
     input.dataset.historicoEditado = "0";
     input.dataset.historicoLimpo = "0";
     input.dataset.historicoJson = JSON.stringify(historicoAtual);
@@ -836,7 +843,10 @@ function lerFornecedoresFallbackMapa(produtoAtual) {
         );
         const chave = chaveExistente || nome;
         const anterior = fornecedores[chave];
-        const estado = String(input.value || "").trim();
+        const textoInput = String(input.value || "").trim();
+        // "OS · EX": estado OS + característica EX (a figura é cara, independentemente do estado).
+        const ligarEx = /(^|[^A-Z])EX([^A-Z]|$)/i.test(textoInput);
+        const estado = textoInput.replace(/\s*[·+,/]\s*EX\s*$/i, "").trim();
         let historico = Array.isArray(anterior?.historico) ? anterior.historico : [];
         if (input.dataset.historicoEditado === "1") {
             try {
@@ -853,9 +863,13 @@ function lerFornecedoresFallbackMapa(produtoAtual) {
                     historico,
                     marcacao_atual_limpa: !estado && historico.length > 0
                 };
+                if (ligarEx) fornecedores[chave].ex = true;
+                else delete fornecedores[chave].ex;
             } else {
                 delete fornecedores[chave];
             }
+        } else if (estado && ligarEx && estado.toUpperCase() !== "EX") {
+            fornecedores[chave] = { estado, ex: true, historico: [], datas: [], desde: null };
         } else if (estado) {
             fornecedores[chave] = estado;
         } else {
@@ -1110,8 +1124,21 @@ function normalizarMarcacaoFornecedorLeituraMapa(valor) {
     const ultimoHistorico = historico[historico.length - 1] || null;
     const precoCompra = obterPrecoCompraMarcacaoFornecedorLeituraMapa(valor);
     const divisaoCompra = obterDivisaoPrecoCompraFornecedorMapa(valor);
+    // EX é uma característica da figura, independente do estado atual (pode ser "OS · EX").
+    const ex = tipo === "ex" || (valor && typeof valor === "object" && !Array.isArray(valor)
+        ? valor.ex === true
+        : String(valor ?? "").trim().toUpperCase() === "EX");
+    if (ex && tipo !== "ex") {
+        if (tipo === "disponivel" && !texto) {
+            tipo = "ex";
+            texto = "EX";
+        } else {
+            texto = `${texto || ""} · EX`.replace(/^ · /, "");
+        }
+    }
     return {
         tipo,
+        ex,
         texto,
         historico,
         precoCompra,
@@ -1210,7 +1237,7 @@ function obterResumoMarcacoesFornecedoresMapa(produto) {
                 data: obterDataMarcacaoAtualFornecedorMapa(marcacao)
             };
         })
-        .filter((item) => item.nome && ["os", "encomendada_os", "ex"].includes(item.marcacao.tipo))
+        .filter((item) => item.nome && (["os", "encomendada_os", "ex"].includes(item.marcacao.tipo) || item.marcacao.ex))
         .sort((a, b) => a.nome.localeCompare(b.nome, "pt", { sensitivity: "base" }));
 }
 

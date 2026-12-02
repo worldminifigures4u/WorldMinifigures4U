@@ -55,3 +55,10 @@ returns integer language sql stable security definer set search_path to 'public'
 $$;
 
 -- criar_encomenda_com_stock: na validação, "v_produto.stock + caixote_a_receber(v_item.id_produto)" passou a "v_produto.stock".
+
+-- 02/12/2026: EX passou a ser uma característica separada do estado atual.
+-- Em produtos.fornecedores[<fornecedor>]: "ex": true = a figura é cara (o fornecedor cobra extra), independentemente
+-- do estado (OS, Encomendada, Solicitada...). Uma figura pode ser "OS · EX".
+-- Migração (cópia: backup_fornecedores_ex_2026_12_02): ex=true em todas as marcações com estado EX, nas strings "EX"
+-- (convertidas em objeto) e nas que tiveram "ex" no histórico, exceto as que tiveram a marcação limpa à mão.
+-- juntar_fornecedores_importacao: célula "EX" na importação liga "ex": true.

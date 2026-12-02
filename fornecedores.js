@@ -91,7 +91,7 @@ function garantirFornecedoresProdutoModal() {
     if (window.FornecedoresProdutoModal) return Promise.resolve();
     if (!__fornecedoresProdutoPromessa) {
         prepararContextoProdutoFornecedor();
-        __fornecedoresProdutoPromessa = carregarScriptAdmin("mapas-produto-modal.js?v=20261202-vendas-rapido")
+        __fornecedoresProdutoPromessa = carregarScriptAdmin("mapas-produto-modal.js?v=20261202-ex-caracteristica")
             .then(function () {
                 window.FornecedoresProdutoModal = {
                     abrir: function () {
@@ -1875,17 +1875,41 @@ function normalizarMarcacaoFornecedor(valor) {
     else if (estado) tipo = "info";
 
     const datas = historico.filter((item) => item.tipo === "os").map((item) => item.data).filter(Boolean);
+    // EX é uma característica da figura (cara, o fornecedor cobra extra), independente do estado atual (ex.: OS).
+    const ex = tipo === "ex" || marcacaoTemCaracteristicaEx(valor);
+    const textoBase = marcacaoAtualLimpa && !estado ? "Disponível" : formatarResumoHistoricoFornecedor(historico, estado);
     return {
         tipo,
+        ex,
         estado: tipo === "os" ? "OS" : (tipo === "ex" ? "EX" : (tipo === "solicitada" ? "Solicitada" : estado)),
         desde: historico[0]?.data || null,
         datas,
         historico,
-        texto: marcacaoAtualLimpa && !estado ? "Disponível" : formatarResumoHistoricoFornecedor(historico, estado)
+        texto: ex && tipo !== "ex" ? (tipo === "disponivel" && (!textoBase || textoBase === "Disponível") ? "EX" : `${textoBase} · EX`) : textoBase
     };
 }
 
+function marcacaoTemCaracteristicaEx(valor) {
+    if (valor && typeof valor === "object" && !Array.isArray(valor)) return valor.ex === true;
+    return String(valor ?? "").trim().toUpperCase() === "EX";
+}
+
+// Liga/desliga a característica EX sem mexer no estado atual nem no histórico.
+function definirCaracteristicaExMarcacao(valor, ligar) {
+    if (!valor || typeof valor !== "object" || Array.isArray(valor)) return valor;
+    const copia = { ...valor };
+    if (ligar) copia.ex = true;
+    else delete copia.ex;
+    return copia;
+}
+
 function formatarValorFornecedorParaInput(valor) {
+    const texto = formatarValorFornecedorParaInputBase(valor);
+    if (!marcacaoTemCaracteristicaEx(valor) || String(texto).toUpperCase() === "EX") return texto;
+    return texto ? `${texto} · EX` : "EX";
+}
+
+function formatarValorFornecedorParaInputBase(valor) {
     if (valor && typeof valor === "object" && !Array.isArray(valor)) {
         if (valor.marcacao_atual_limpa === true) return "";
         const estado = String(valor.estado || "").trim();
@@ -2083,12 +2107,16 @@ function corrigirUltimaTentativaParaEx(valorAnterior, novaData = dataOsAgoraForn
         historico.push({ tipo: "ex", data });
     }
 
-    return montarMarcacaoComHistorico(historico, "EX", obterExtrasMarcacaoFornecedor(valorAnterior));
+    return montarMarcacaoComHistorico(historico, "EX", { ...obterExtrasMarcacaoFornecedor(valorAnterior), ex: true });
 }
 
 function aplicarMarcacaoAtualAposConfirmar(valorAnterior, estadoMarcacao, novaData = dataOsAgoraFornecedor()) {
     const anterior = normalizarMarcacaoFornecedor(valorAnterior);
-    return montarMarcacaoComHistorico(anterior.historico || [], estadoMarcacao, obterExtrasMarcacaoFornecedor(valorAnterior));
+    const extras = obterExtrasMarcacaoFornecedor(valorAnterior);
+    if (String(estadoMarcacao || "").trim().toUpperCase() === "EX") extras.ex = true;
+    // Uma figura EX que fica OS continua EX (a característica não se perde com o estado).
+    else if (marcacaoTemCaracteristicaEx(valorAnterior)) extras.ex = true;
+    return montarMarcacaoComHistorico(anterior.historico || [], estadoMarcacao, extras);
 }
 
 function corrigirUltimaEncomendadaParaOs(valorAnterior, novaData = dataOsAgoraFornecedor()) {
@@ -2100,6 +2128,14 @@ function criarMarcacaoOsFornecedor(valorAnterior, novaData = dataOsAgoraForneced
 }
 
 function parseValorMarcacaoFornecedorInput(texto, valorAnterior) {
+    const ligarEx = /(^|[^A-Z])EX([^A-Z]|$)/i.test(String(texto || ""));
+    const resultado = parseValorMarcacaoFornecedorInputBase(String(texto || "").replace(/\s*[·+,/]\s*EX\s*$/i, ""), valorAnterior);
+    if (resultado && typeof resultado === "object") return definirCaracteristicaExMarcacao(resultado, ligarEx);
+    if (ligarEx) return { estado: "EX", ex: true, historico: [], datas: [], desde: null };
+    return resultado;
+}
+
+function parseValorMarcacaoFornecedorInputBase(texto, valorAnterior) {
     const valor = String(texto || "").trim();
     const anterior = normalizarMarcacaoFornecedor(valorAnterior);
     const extras = obterExtrasMarcacaoFornecedor(valorAnterior);
@@ -2134,7 +2170,7 @@ function parseValorMarcacaoFornecedorInput(texto, valorAnterior) {
 
 function classificarValorFornecedor(valor) {
     const marcacao = normalizarMarcacaoFornecedor(valor);
-    return { tipo: marcacao.tipo, texto: marcacao.texto };
+    return { tipo: marcacao.tipo, texto: marcacao.texto, ex: marcacao.ex };
 }
 
 function obterPrecoCompraMarcacaoFornecedor(valor) {
@@ -2200,7 +2236,7 @@ function criarBlocoHistoricoFornecedorFicha(form, id, rotulo, valor, opcoes = {}
     input.name = id;
     input.type = "text";
     input.value = formatarValorFornecedorParaInput(valor);
-    input.placeholder = "OS, EX, Solicitada, Encomendada ou vazio";
+    input.placeholder = "OS, EX, OS · EX, Solicitada, Encomendada ou vazio";
     input.dataset.historicoLimpo = "0";
     // Persistir limpeza (OS sem data) ou consolidação Encomendada+OS → Encomendada / OS
     const precisaPersistirHistorico = tinhaOsSemData
@@ -2521,15 +2557,16 @@ function produtoPassaFiltroFornecedor(produto, fornecedorMarcacao, filtro) {
     if (!filtro || filtro === "todos" || !fornecedorMarcacao || fornecedorMarcacao === "Outro") return true;
     const valor = obterValorFornecedorProduto(produto, fornecedorMarcacao);
     const estado = classificarValorFornecedor(valor);
-    if (filtro === "os-ou-ex") return estado.tipo === "os" || estado.tipo === "ex";
-    // Todas menos OS = disponíveis e também as EX
+    if (filtro === "os-ou-ex") return estado.tipo === "os" || estado.ex;
+    // Todas menos OS = disponíveis e também as EX (as que são EX e estão OS ficam de fora)
     if (filtro === "sem-os") return estado.tipo !== "os";
-    // Disponivel = sem OS/EX (inclui vazio, Encomendada e Solicitada)
+    // Sem OS nem EX (inclui vazio, Encomendada e Solicitada, desde que a figura não seja EX)
     if (filtro === "disponivel") {
-        return estado.tipo === "disponivel"
+        return !estado.ex && (estado.tipo === "disponivel"
             || estado.tipo === "encomendado"
-            || estado.tipo === "solicitada";
+            || estado.tipo === "solicitada");
     }
+    if (filtro === "ex") return estado.ex;
     return estado.tipo === filtro;
 }
 
