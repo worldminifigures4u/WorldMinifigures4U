@@ -1711,18 +1711,26 @@ async function carregarVendasClienteMapa(forcar = false) {
     mapasVendasClientePromessa = (async () => {
         try {
             if (!mapasClient) throw new Error("Supabase indisponível.");
-            const { data, error } = await mapasClient
-                .from("encomendas")
-                .select("*")
-                .order("created_at", { ascending: false })
-                .limit(1000);
-            if (error) throw error;
-            mapasVendasClienteCache = (data || []).map(normalizarEncomendaClienteMapa).filter(Boolean);
+            // Só os campos usados no histórico (o "*" trazia tudo e demorava), e todas as encomendas em blocos de 1000.
+            const campos = "id, codigo_encomenda, referencia_externa, nome_cliente, origem, metodo_pagamento, metodo_envio_nome, estado, created_at, produtos";
+            const todas = [];
+            for (let inicio = 0; inicio < 50000; inicio += 1000) {
+                const { data, error } = await mapasClient
+                    .from("encomendas")
+                    .select(campos)
+                    .order("created_at", { ascending: false })
+                    .range(inicio, inicio + 999);
+                if (error) throw error;
+                todas.push(...(data || []));
+                if (!data || data.length < 1000) break;
+            }
+            mapasVendasClienteCache = todas.map(normalizarEncomendaClienteMapa).filter(Boolean);
             return mapasVendasClienteCache;
         } catch (erro) {
+            // Não guarda a falha: na próxima ficha volta a tentar.
             console.warn("Não foi possível carregar histórico de vendas.", erro);
-            mapasVendasClienteCache = [];
-            return mapasVendasClienteCache;
+            mapasVendasClienteCache = null;
+            return null;
         } finally {
             mapasVendasClientePromessa = null;
         }
@@ -1844,6 +1852,10 @@ function montarSecaoHistoricoVendasMapa(campos, produto) {
     const produtoId = String(produto.id || "");
     carregarVendasClienteMapa().then((encomendas) => {
         if (conteudo.dataset.produtoId !== produtoId) return;
+        if (!Array.isArray(encomendas)) {
+            loading.textContent = "Não foi possível carregar o histórico de vendas. Feche e volte a abrir a ficha.";
+            return;
+        }
         renderizarHistoricoVendasMapa(conteudo, produto, encomendas);
     });
 }
