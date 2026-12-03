@@ -1726,3 +1726,80 @@ html.admin-light-mode .plataforma-aviso-pais-perfil{
 html.admin-light-mode .plataforma-aviso-stock-caminho.tem-encomendas{
     color:#15803d;
 }
+
+/* Rever produtos da lista: mais altura para a lista (cabeçalho, notas e linhas mais compactos) */
+.plataforma-lista-modal{ padding:8px; }
+.plataforma-lista-modal .plataforma-lista-dialogo{
+    max-height:calc(100vh - 16px);
+    padding:14px 18px;
+}
+.plataforma-lista-modal .plataforma-lista-topo .plataforma-lista-fechar{ min-height:36px; }
+.plataforma-lista-modal .plataforma-lista-dialogo > p{ margin:6px 0 8px; }
+.plataforma-lista-modal .plataforma-lista-dialogo > p.plataforma-lista-resumo{ margin:0 0 8px; }
+.plataforma-lista-modal .plataforma-lista-notas-bloco{
+    grid-template-columns:auto minmax(0, 1fr);
+    align-items:center;
+    gap:10px;
+    margin:0 0 8px;
+    padding:6px 10px;
+}
+.plataforma-lista-modal .plataforma-lista-notas-bloco textarea{
+    min-height:34px;
+    height:34px;
+    padding:6px 10px;
+}
+.plataforma-lista-modal .plataforma-lista-revisao{
+    flex:1 1 auto;
+    min-height:200px;
+    gap:5px;
+}
+.plataforma-lista-modal .plataforma-lista-linha{
+    padding:6px 10px;
+    gap:10px;
+    align-items:center;
+}
+.plataforma-lista-modal .plataforma-lista-seletor{
+    grid-template-columns:minmax(0, 1fr) minmax(150px, 34%);
+    gap:6px;
+}
+.plataforma-lista-modal .plataforma-lista-linha select{
+    min-height:36px;
+    padding:6px 32px 6px 10px;
+}
+.plataforma-lista-modal .plataforma-lista-pesquisa{ padding:7px 10px; }
+.plataforma-lista-modal .plataforma-aviso-stock-linha{ grid-column:1 / -1; }
+.plataforma-lista-modal .plataforma-lista-aviso{ min-height:0; margin:4px 0 0 !important; }
+.plataforma-lista-modal .plataforma-lista-aviso:empty{ display:none; }
+.plataforma-lista-modal .plataforma-lista-acoes{ margin-top:8px; }
+.plataforma-lista-modal .plataforma-lista-acoes .wallapop-botao{ min-height:40px; }
+@media (max-width:760px){
+    .plataforma-lista-modal .plataforma-lista-seletor{ grid-template-columns:1fr; }
+    .plataforma-lista-modal .plataforma-lista-notas-bloco{ grid-template-columns:1fr; }
+}
+/* Aviso "Sem stock" numa só linha: texto · encomendas a caminho · botões */
+.plataforma-lista-modal .plataforma-lista-linha .plataforma-aviso-stock-linha{
+    display:flex;
+    flex-wrap:nowrap;
+    align-items:center;
+    gap:10px;
+    margin:0;
+    padding:4px 8px;
+}
+.plataforma-lista-modal .plataforma-aviso-stock-linha > span{ flex:0 0 auto; white-space:nowrap; }
+.plataforma-lista-modal .plataforma-aviso-stock-linha .plataforma-aviso-stock-caminho{
+    order:2;
+    flex:1 1 auto;
+    min-width:0;
+}
+.plataforma-lista-modal .plataforma-aviso-stock-linha .plataforma-aviso-stock-botoes{
+    order:3;
+    flex:0 0 auto;
+    flex-wrap:nowrap;
+}
+.plataforma-lista-modal .plataforma-aviso-stock-botoes .plataforma-aviso-stock-botao{
+    min-height:28px;
+    padding:3px 10px;
+}
+@media (max-width:760px){
+    .plataforma-lista-modal .plataforma-lista-linha .plataforma-aviso-stock-linha{ flex-wrap:wrap; }
+}
