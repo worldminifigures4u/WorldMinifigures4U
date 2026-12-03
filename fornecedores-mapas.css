@@ -6863,3 +6863,16 @@ html.admin-light-mode .fornecedor-pedido-modal-compradas .fornecedor-compradas-c
             "marcacoes marcacoes marcacoes marcacoes" !important;
     }
 }
+
+/* As marcações dos fornecedores ficam numa caixa própria; Top e Arquivado ficam claramente à parte */
+#fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-filtros-marcacao-bloco {
+    padding: 6px 10px 8px;
+    border: 1px solid #383838;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .025);
+    margin-right: 8px;
+}
+#fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-filtro-marcacao-segundo {
+    padding-left: 10px;
+    border-left: 1px solid #383838;
+}
