@@ -6853,3 +6853,13 @@ html.admin-light-mode .fornecedor-pedido-modal-compradas .fornecedor-compradas-c
         border-left: 0;
     }
 }
+
+/* Ecrãs mais estreitos: as marcações (fornecedor + 2.º + 3.º) passam para a linha de baixo */
+@media (min-width: 901px) and (max-width: 1240px) {
+    #fornecedores-aplicacao .fornecedor-lista-controles.mapas-lista-controles.fornecedor-controles-unificados {
+        grid-template-columns: max-content max-content max-content max-content !important;
+        grid-template-areas:
+            "voltar fornecedor top arquivado"
+            "marcacoes marcacoes marcacoes marcacoes" !important;
+    }
+}

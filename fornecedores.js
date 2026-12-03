@@ -609,21 +609,23 @@ function criarSelectEstadoMarcacaoFornecedor(valorAtual) {
     return select;
 }
 
-function escolherSegundoFornecedorMarcacao(preferido) {
+const TOTAL_FORNECEDORES_EXTRA_MARCACAO = 2;
+
+function escolherFornecedorExtraMarcacao(preferido, jaUsados = []) {
     const atual = document.getElementById("fornecedor-nome")?.value || "";
     const ativos = fornecedorFichas.filter(ficha => ficha.ativo).map(ficha => ficha.nome);
-    if (preferido && preferido !== "mesmo" && ativos.includes(preferido)) return preferido;
-    return ativos.find(nome => nome !== atual) || ativos[0] || "";
+    if (preferido && preferido !== "mesmo" && ativos.includes(preferido) && !jaUsados.includes(preferido)) return preferido;
+    return ativos.find(nome => nome !== atual && !jaUsados.includes(nome)) || ativos.find(nome => nome !== atual) || ativos[0] || "";
 }
 
-// Sempre duas marcações na barra de cima: a do fornecedor escolhido e a de um 2.º fornecedor (sempre visível).
+// Barra de cima: marcação do fornecedor escolhido + 2.º e 3.º fornecedores (sempre visíveis).
 function renderizarLinhasFiltroMarcacaoFornecedor(filtros = null) {
     const caixaPrincipal = document.getElementById("fornecedor-filtros-marcacao");
     const caixaExtra = document.getElementById("fornecedor-filtros-marcacao-extra");
     if (!caixaPrincipal) return;
     const atuais = filtros || obterFiltrosMarcacaoFornecedor(true);
     const primeiro = atuais[0] || { fornecedor: "mesmo", marcacao: "disponivel" };
-    const segundo = atuais.find((filtro, indice) => indice > 0 && filtro.fornecedor !== "mesmo") || { fornecedor: "", marcacao: "todos" };
+    const extras = atuais.slice(1).filter(filtro => filtro.fornecedor !== "mesmo");
     caixaPrincipal.replaceChildren();
     caixaExtra?.replaceChildren();
 
@@ -638,23 +640,30 @@ function renderizarLinhasFiltroMarcacaoFornecedor(filtros = null) {
     grupo1.textContent = "Marcação";
     grupo1.appendChild(criarSelectEstadoMarcacaoFornecedor(primeiro.marcacao));
     linha1.append(escondido, grupo1);
+    caixaPrincipal.appendChild(linha1);
 
-    const linha2 = document.createElement("div");
-    linha2.className = "fornecedor-filtro-marcacao-linha fornecedor-filtro-marcacao-segundo";
-    const grupo2 = document.createElement("label");
-    grupo2.className = "fornecedor-controle-filtro-compacto";
-    grupo2.textContent = "2.º fornecedor";
-    const par = document.createElement("span");
-    par.className = "fornecedor-segundo-par";
-    const selFornecedor = criarSelectFiltroMarcacaoFornecedor(escolherSegundoFornecedorMarcacao(segundo.fornecedor));
-    selFornecedor.title = "2.º fornecedor";
-    const selEstado = criarSelectEstadoMarcacaoFornecedor(segundo.marcacao);
-    selEstado.title = "Marcação no 2.º fornecedor";
-    par.append(selFornecedor, selEstado);
-    grupo2.appendChild(par);
-    linha2.appendChild(grupo2);
-
-    caixaPrincipal.append(linha1, linha2);
+    const usados = [];
+    for (let indice = 0; indice < TOTAL_FORNECEDORES_EXTRA_MARCACAO; indice += 1) {
+        const filtro = extras[indice] || { fornecedor: "", marcacao: "todos" };
+        const nomeFornecedor = escolherFornecedorExtraMarcacao(filtro.fornecedor, usados);
+        usados.push(nomeFornecedor);
+        const ordem = `${indice + 2}.º fornecedor`;
+        const linha = document.createElement("div");
+        linha.className = "fornecedor-filtro-marcacao-linha fornecedor-filtro-marcacao-segundo";
+        const grupo = document.createElement("label");
+        grupo.className = "fornecedor-controle-filtro-compacto";
+        grupo.textContent = ordem;
+        const par = document.createElement("span");
+        par.className = "fornecedor-segundo-par";
+        const selFornecedor = criarSelectFiltroMarcacaoFornecedor(nomeFornecedor);
+        selFornecedor.title = ordem;
+        const selEstado = criarSelectEstadoMarcacaoFornecedor(filtro.marcacao);
+        selEstado.title = `Marcação no ${ordem}`;
+        par.append(selFornecedor, selEstado);
+        grupo.appendChild(par);
+        linha.appendChild(grupo);
+        caixaPrincipal.appendChild(linha);
+    }
     guardarFiltrosPrepararFornecedor();
 }
 
@@ -700,7 +709,7 @@ function ligarFiltrosMarcacaoFornecedor() {
         filtrosPrepararFornecedorRestaurados = true;
         const atual = document.getElementById("fornecedor-nome")?.value || "";
         const filtros = obterFiltrosMarcacaoFornecedor(true);
-        if (filtros[1] && filtros[1].fornecedor === atual) filtros[1].fornecedor = "";
+        filtros.slice(1).forEach(filtro => { if (filtro.fornecedor === atual) filtro.fornecedor = ""; });
         renderizarLinhasFiltroMarcacaoFornecedor(filtros);
     });
     document.querySelector('label[for="fornecedor-filtro-marcacao-fornecedor"]')?.setAttribute("hidden", "");
