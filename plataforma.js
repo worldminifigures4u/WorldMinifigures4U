@@ -94,7 +94,7 @@ function plataformaGeraImagensFicheiro(plataforma) {
     return ehPlataformaEstiloAnuncio(plataforma);
 }
 
-// OLX e WhatsApp: TXT para enviar ao cliente (produtos, opções de envio e dados), imagem sem total e sem ficheiro do preço.
+// OLX e WhatsApp: TXT para enviar ao cliente (produtos, opções de envio e dados) e sem ficheiro do preço. A imagem só vai sem total no OLX.
 function plataformaFicheiroClienteOlx(plataforma) {
     return plataforma === 'OLX' || plataforma === 'WhatsApp';
 }
@@ -3528,8 +3528,8 @@ async function criarFicheirosImagemPlataforma(itensFicheiros) {
     if (!paginasItens.length) throw new Error('Nao existem folhas para exportar.');
     const totalPaginas = paginasItens.length;
     const totalFiguras = calcularTotalFigurasLoteWallapop(itensFicheiros);
-    // OLX: a imagem vai sempre sem total.
-    const totalPrecoLote = plataformaFicheiroClienteOlx(obterPlataformaParaFicheiros()) ? null : calcularTotalFicheirosPlataforma(itensFicheiros);
+    // OLX: a imagem vai sempre sem total (o preço vai no anúncio). WhatsApp e as outras levam o total.
+    const totalPrecoLote = obterPlataformaParaFicheiros() === 'OLX' ? null : calcularTotalFicheirosPlataforma(itensFicheiros);
     const ficheiros = [];
 
     for (let indice = 0; indice < paginasItens.length; indice += 1) {

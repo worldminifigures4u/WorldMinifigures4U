@@ -3497,8 +3497,8 @@ window.AdminEncomendaVista = (function () {
                     controloSeguimento?.ignorarProximoBlur?.();
                     const notasAtuais = controloNotas?.elemento?.querySelector("textarea")?.value;
                     if (notasAtuais !== undefined) encomenda.notas_internas = notasAtuais;
-                    // Imagens: OLX sempre sem total; as outras plataformas sempre com total (sem perguntar).
-                    const incluirTotal = origemExportaImagem(encomenda) && !origemFicheiroClienteOlx(encomenda);
+                    // Imagens: OLX sempre sem total; as outras plataformas (WhatsApp incluído) sempre com total.
+                    const incluirTotal = origemExportaImagem(encomenda) && origemEncomenda(encomenda) !== "olx";
                     exportar.disabled = true;
                     try {
                         await exportarEncomendaDireta(encomenda, mostrarStatusGravacao, { incluirTotal });
