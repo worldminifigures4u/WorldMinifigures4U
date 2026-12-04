@@ -1803,3 +1803,19 @@ html.admin-light-mode .plataforma-aviso-stock-caminho.tem-encomendas{
 @media (max-width:760px){
     .plataforma-lista-modal .plataforma-lista-linha .plataforma-aviso-stock-linha{ flex-wrap:wrap; }
 }
+/* Rever produtos da lista em ecrã inteiro, com mais largura para o produto escolhido */
+.plataforma-lista-modal .plataforma-lista-dialogo{
+    width:100%;
+    max-width:none;
+    height:calc(100vh - 16px);
+}
+.plataforma-lista-modal .plataforma-lista-linha{
+    grid-template-columns:minmax(200px, .55fr) minmax(0, 1.45fr);
+}
+.plataforma-lista-modal .plataforma-lista-seletor{
+    grid-template-columns:minmax(0, 1fr) minmax(160px, 240px);
+}
+@media (max-width:760px){
+    .plataforma-lista-modal .plataforma-lista-linha,
+    .plataforma-lista-modal .plataforma-lista-seletor{ grid-template-columns:1fr; }
+}
