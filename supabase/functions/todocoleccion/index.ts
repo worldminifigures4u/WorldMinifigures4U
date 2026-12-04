@@ -513,7 +513,11 @@ async function importarEncomendas(modo: string) {
       if (!o.is_anulled && conhecida.encomenda_id && aguardam.has(Number(conhecida.encomenda_id))) {
         const d = await tc(`/orders/${idOrder}`);
         const st = d?.status_order || {};
-        if (st.paid === true || (o.status && o.status !== "pending")) {
+        // Transferência/PayPal/outras: "paid" é o comprador a dizer que pagou; só conta quando estiver "Cobrado"
+        // (confirmado por mim) ou já enviado. Pago pelo todocoleccion (psp): "paid" já é pagamento real.
+        const soComCobrado = ["transferencia", "paypal", "otras"].includes(String(d?.payment_method || "").toLowerCase());
+        const pagoTc = st.paid === true || (o.status && o.status !== "pending");
+        if (st.collected === true || st.sent === true || st.received === true || (!soComCobrado && pagoTc)) {
           const portes = Number(d?.costs || 0);
           const total = Number(d?.price_total ?? d?.total ?? 0);
           const pais = d?.buyer?.country || "";
@@ -629,9 +633,9 @@ async function mensagemEncomenda(idOrder: number, tipo: string, texto: string) {
 
 // ---------- Descrição dos lotes ----------
 const DESCRICAO_VERSAO = "es-2026-10e";
-const LINHA_PORTES = "<p>\u27a4 Envío a <strong>España</strong> peninsular: <strong>4,95 €</strong>, da igual cuántas figuras compre</p>";
-const LINHA_PORTES_ARTIGO = "<p>\u27a4 Envío a <strong>España</strong> peninsular: <strong>4,95 €</strong>, da igual cuántos artículos compre</p>";
-const LINHA_ENVIO = "<p>\u2709\ufe0f Envío desde Portugal con seguimiento. Puede comprar varios lotes y pagar un solo envío. España peninsular: InPost a punto de recogida. Envío a domicilio y resto de Europa por CTT según el peso. Tras la compra le indicaré los gastos de envío antes del pago.</p>";
+const LINHA_PORTES = "<p>➤ Envío a <strong>España</strong> peninsular: <strong>4,95 €</strong>, da igual cuántas figuras compre</p>";
+const LINHA_PORTES_ARTIGO = "<p>➤ Envío a <strong>España</strong> peninsular: <strong>4,95 €</strong>, da igual cuántos artículos compre</p>";
+const LINHA_ENVIO = "<p>✉️ Envío desde Portugal con seguimiento. Puede comprar varios lotes y pagar un solo envío. España peninsular: InPost a punto de recogida. Envío a domicilio y resto de Europa por CTT según el peso. Tras la compra le indicaré los gastos de envío antes del pago.</p>";
 const DESCRICAO_NOVA = LINHA_PORTES +
   "<p>✨ Minifigura nueva. La gran mayoría se envían en su bolsa original precintada de fábrica; algunas figuras personalizadas, aunque nuevas, se envían sin bolsa precintada.</p>" +
   "<p>ℹ️ Las figuras no son de la marca LEGO®. Son de otras marcas, pero compatibles con LEGO® y con las mismas dimensiones.</p>" +
@@ -642,9 +646,9 @@ const INICIO_NOVO = "Envío a España peninsular: 4,95 €, da igual cuánt";
 const DESCRICAO_ANTIGA = "Consulte todas as figuras deste tema em \"Ver todos os seus lotes nesta secção\".As figuras não são marca lego mas são compatíveis e com as mesmas dimensões.A base das figuras pode ser diferente da apresentada na foto.";
 // Para artigos que não são figuras (veículos, carroças...).
 const DESCRICAO_ARTIGO = LINHA_PORTES_ARTIGO +
-  "<p>\u2728 Artículo nuevo.</p>" +
-  "<p>\u2139\ufe0f No es de la marca LEGO®. Es de otra marca, pero compatible con LEGO®.</p>" +
-  "<p>\u2714\ufe0f Recibirá el artículo tal y como aparece en las fotos.</p>" +
+  "<p>✨ Artículo nuevo.</p>" +
+  "<p>ℹ️ No es de la marca LEGO®. Es de otra marca, pero compatible con LEGO®.</p>" +
+  "<p>✔️ Recibirá el artículo tal y como aparece en las fotos.</p>" +
   LINHA_ENVIO;
 const normTexto = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
 
