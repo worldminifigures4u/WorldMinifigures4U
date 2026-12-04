@@ -699,10 +699,10 @@ function garantirFichaClientePlataforma() {
     if (!__plataformaFichaPromessa) {
         __plataformaFichaPromessa = carregarScriptAdmin('morada-formato.js?v=20260721-split')
             .then(function () {
-                return carregarScriptAdmin('paises-cliente.js?v=20261116-ficha-nome-pais-perfil');
+                return carregarScriptAdmin('paises-cliente.js?v=20261204-pais-real');
             })
             .then(function () {
-                return carregarScriptAdmin('admin-ficha-cliente.js?v=20261116-ficha-nome-pais-perfil');
+                return carregarScriptAdmin('admin-ficha-cliente.js?v=20261204-pais-real');
             })
             .then(function () {
                 window.AdminFichaCliente?.configurar({

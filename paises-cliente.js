@@ -194,6 +194,12 @@
         }
 
         select.value = valorFinal;
+        // Sem país na ficha: o valor mostrado é só de recurso e pode ser trocado pelo país da plataforma.
+        // Com país (vindo da encomenda, do perfil ou escolhido à mão) nunca é substituído automaticamente.
+        select.dataset.paisPorDefeito = String(valorAtual || '').trim() ? '0' : '1';
+        select.addEventListener('change', (evento) => {
+            if (evento.isTrusted) select.dataset.paisPorDefeito = '0';
+        });
         campo.appendChild(select);
         return campo;
     }
@@ -203,6 +209,7 @@
         if (!paisDefault || !formulario) return false;
         const select = formulario.querySelector('select[name="pais"]');
         if (!select) return false;
+        if (select.dataset.paisPorDefeito === '0') return false;
         if (![...select.options].some((opcao) => opcao.value === paisDefault)) {
             const extra = document.createElement('option');
             extra.value = paisDefault;

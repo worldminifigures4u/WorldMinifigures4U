@@ -787,7 +787,7 @@ function montarFormularioCliente(dados, opcoes = {}) {
         criarInputCliente("Cidade", "cidade", cliente.cidade),
         window.PaisesCliente?.criarSelectPaisCliente(
             criarElementoCliente,
-            cliente.pais || (novoCliente ? "Portugal" : "")
+            cliente.pais || ""
         ) || criarInputCliente("Pa\u00eds", "pais", cliente.pais),
         criarInputCliente("Telem\u00f3vel", "telefone", cliente.telefone),
         criarInputCliente("E-mail", "email", cliente.email, "email")

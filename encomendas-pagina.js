@@ -20,10 +20,10 @@
 
         promessaEncomendasJs = carregarScript('morada-formato.js?v=20260713-morada-formatada')
             .then(function () {
-                return carregarScript('paises-cliente.js?v=20261116-ficha-nome-pais-perfil');
+                return carregarScript('paises-cliente.js?v=20261204-pais-real');
             })
             .then(function () {
-                return carregarScript('encomendas.js?v=20261202-os-barra-ex');
+                return carregarScript('encomendas.js?v=20261204-pais-real');
             });
 
         return promessaEncomendasJs;

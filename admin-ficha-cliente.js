@@ -293,6 +293,7 @@
                 const pais = global.PaisesCliente?.normalizarPaisParaOpcao?.(data.pais || data.codigo || '') || '';
                 if (pais && selectPais && !paisEscolhidoAMao && [...selectPais.options].some((o) => o.value === pais)) {
                     selectPais.value = pais;
+                    selectPais.dataset.paisPorDefeito = '0';
                     preenchidos.push('país');
                 }
                 definirStatusFichaCliente(preenchidos.length
@@ -374,7 +375,7 @@
             criarCampoEdicaoCliente('Cidade', 'cidade', cliente.cidade || ''),
             global.PaisesCliente?.criarSelectPaisCliente(
                 criarElemento,
-                cliente.pais || (modoCriacao ? 'Portugal' : '')
+                cliente.pais || ''
             ) || criarCampoEdicaoCliente('Pa\u00eds', 'pais', cliente.pais || (modoCriacao ? 'Portugal' : '')),
             criarCampoEdicaoCliente('Telem\u00f3vel', 'telefone', cliente.telefone || ''),
             criarCampoEdicaoCliente('E-mail', 'email', cliente.email || '', 'email')
