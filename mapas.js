@@ -136,7 +136,26 @@ function obterTermosBuscaFlexivelMapa(texto) {
     return normalizado ? normalizado.split(" ").filter(Boolean) : [];
 }
 
+// "Nome (Tema)", como aparece nas listas dos clientes: o que está entre parênteses no fim é o tema
+// (ou subtema). Só se usa quando o texto inteiro não encontra nada, porque há nomes com parênteses.
+function produtoPassaPesquisaComTemaMapa(produto, termo) {
+    const partes = String(termo || "").match(/^(.*\S)\s*\(([^()]+)\)\s*$/);
+    if (!partes) return false;
+    const tema = normalizarBuscaFlexivelMapa(partes[2]);
+    if (!tema) return false;
+    const temasProduto = [produto.tema, produto.subtema]
+        .map(valor => normalizarBuscaFlexivelMapa(valor))
+        .filter(valor => valor && valor !== "semsubtema" && valor !== "sem subtema");
+    const temaBate = temasProduto.some(valor => valor === tema || valor.startsWith(`${tema} `) || ` ${valor} `.includes(` ${tema} `));
+    return temaBate && produtoPassaPesquisaSimplesMapa(produto, partes[1]);
+}
+
 function produtoPassaPesquisaMapa(produto, termo) {
+    if (!termo) return true;
+    return produtoPassaPesquisaSimplesMapa(produto, termo) || produtoPassaPesquisaComTemaMapa(produto, termo);
+}
+
+function produtoPassaPesquisaSimplesMapa(produto, termo) {
     if (!termo) return true;
     const textoProduto = [
         produto.nome,
