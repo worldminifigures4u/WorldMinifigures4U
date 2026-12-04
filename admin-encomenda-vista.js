@@ -1920,6 +1920,20 @@ window.AdminEncomendaVista = (function () {
             const totalLinha = obterQuantidadeExportacao(item) * obterPrecoExportacao(item);
             linhas.push(`${obterQuantidadeExportacao(item)}x ${item.nome} ${formatarEuroExportacao(totalLinha)} €`);
         });
+        // Portes a 0 num envio que não é Entrega em mão = portes oferecidos: mostra só esse envio e o total a pagar.
+        const temEnvio = Boolean(String(encomenda?.metodo_envio || encomenda?.metodo_envio_nome || "").trim());
+        if (portes === 0 && temEnvio && !envioEntregaMaoExportacao(encomenda)) {
+            const inpost = envioInPostExportacao({ id: encomenda?.metodo_envio, nome: encomenda?.metodo_envio_nome });
+            linhas.push(
+                "",
+                `Figuras:\t${numeroFiguras}`,
+                `Total das figuras:\t${formatarEuroExportacao(baseFiguras)} €`,
+                "",
+                `Envio: ${String(envio || "Envio").trim()} – portes oferecidos`,
+                `Total a pagar:\t${formatarEuroExportacao(total)} €`,
+                ...(inpost ? ["", criarNotaInPostExportacao()] : [])
+            );
+        } else {
         // Um só valor das figuras; os portes vêm na lista de envios (o escolhido em primeiro), cada um com o total.
         linhas.push(
             "",
@@ -1928,6 +1942,7 @@ window.AdminEncomendaVista = (function () {
             "",
             ...criarLinhasOutrosEnviosOlxExportacao(encomenda, itens, baseFiguras, { nome: String(envio || "Envio"), portes })
         );
+        }
         linhas.push("", ...criarLinhasDadosClienteExportacao(encomenda));
         return "\ufeff" + linhas.join("\r\n");
     }

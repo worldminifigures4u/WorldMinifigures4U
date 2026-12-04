@@ -3464,6 +3464,21 @@ function criarTextoClienteOlx() {
     itens.forEach(item => {
         linhas.push(formatarLinhaTxtProdutoPlataforma(item));
     });
+    // Portes a 0 num envio que não é Entrega em mão = portes oferecidos: mostra só esse envio e o total a pagar.
+    const portesOferecidos = Number(envio.portes || 0) === 0 && Boolean(envio.id || envio.nome)
+        && !metodoEnvioEntregaMaoPlataforma(envio.id)
+        && !/entrega em m[aã]o/i.test(String(envio.nome || ''));
+    if (portesOferecidos) {
+        linhas.push(
+            '',
+            `Figuras:\t${numeroFiguras}`,
+            `Total das figuras:\t${formatarEuroWallapop(baseFiguras)} \u20ac`,
+            '',
+            `Envio: ${String(envio.nome || 'Envio').trim()} \u2013 portes oferecidos`,
+            `Total a pagar:\t${formatarEuroWallapop(totalGeral)} \u20ac`,
+            ...(envioInPostTxtPlataforma(envio) ? ['', criarNotaInPostTxtPlataforma()] : [])
+        );
+    } else {
     // Um só valor das figuras; os portes vêm na lista de envios (o escolhido em primeiro), cada um com o total.
     linhas.push(
         '',
@@ -3472,6 +3487,7 @@ function criarTextoClienteOlx() {
         '',
         ...criarLinhasOutrosEnviosOlxPlataforma(envio, baseFiguras, { nome: envio.nome || 'Envio', portes: Number(envio.portes || 0) })
     );
+    }
     linhas.push('', ...criarLinhasDadosClienteOlx());
     return '\ufeff' + linhas.join('\r\n');
 }
