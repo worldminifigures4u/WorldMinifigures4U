@@ -2101,11 +2101,14 @@ function abrirRevisaoListaProdutosPlataforma() {
             item.querySelector('.plataforma-aviso-stock-linha')?.remove();
             const produtoSelecionado = wallapopProdutos.find(produto => String(produto.id) === String(select.value));
             const disponivel = obterStockDisponivelPlataforma(produtoSelecionado);
-            if (!produtoSelecionado || disponivel === null || disponivel > 0) return;
+            const pedidas = Math.max(1, Number(linha.quantidade) || 1);
+            if (!produtoSelecionado || disponivel === null || disponivel >= pedidas) return;
             const avisoStock = document.createElement('div');
             avisoStock.className = 'plataforma-aviso-stock-linha';
             const texto = document.createElement('span');
-            texto.textContent = 'Sem stock para este cliente';
+            texto.textContent = disponivel > 0
+                ? `Stock insuficiente: pedidas ${pedidas}, há ${disponivel}`
+                : 'Sem stock para este cliente';
             const botoesStock = document.createElement('div');
             botoesStock.className = 'plataforma-aviso-stock-botoes';
             botoesStock.append(
