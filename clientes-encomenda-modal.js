@@ -5,6 +5,7 @@ let clientesEncomendaModalAtual = null;
 function obterSupabaseModalEncomendaCliente() {
     if (typeof clientesClient !== "undefined" && clientesClient) return clientesClient;
     if (typeof encomendasClient !== "undefined" && encomendasClient) return encomendasClient;
+    if (typeof wallapopClient !== "undefined" && wallapopClient) return wallapopClient;
     return null;
 }
 
@@ -20,12 +21,14 @@ function criarElementoModalEncomendaCliente(tag, classe, texto) {
 function formatarDataModalEncomendaCliente(valor) {
     if (typeof formatarDataCliente === "function") return formatarDataCliente(valor);
     if (typeof formatarDataEncomenda === "function") return formatarDataEncomenda(valor);
+    if (typeof formatarDataPlataforma === "function") return formatarDataPlataforma(valor);
     return String(valor || "");
 }
 
 function formatarEuroModalEncomendaCliente(valor) {
     if (typeof formatarEuroCliente === "function") return formatarEuroCliente(valor);
     if (typeof formatarEuroEncomenda === "function") return formatarEuroEncomenda(valor);
+    if (typeof formatarEuroWallapop === "function") return `${formatarEuroWallapop(valor)} \u20ac`;
     return String(valor ?? "");
 }
 
@@ -261,10 +264,13 @@ function configurarModalEncomendaCliente() {
     document.addEventListener("keydown", evento => {
         const modal = document.getElementById("clientes-encomenda-modal");
         if (modal?.hidden) return;
+        if (evento.key !== "Escape" || evento.defaultPrevented) return;
+        // preventDefault: as janelas por baixo (ex.: ficha do cliente) não fecham com o mesmo Escape.
+        evento.preventDefault();
         if (!document.getElementById("admin-imagem-modal")?.hidden) {
-            if (evento.key === "Escape") AdminEncomendaVista.fecharImagemProduto();
+            AdminEncomendaVista.fecharImagemProduto();
             return;
         }
-        if (evento.key === "Escape") fecharModalEncomendaCliente();
+        fecharModalEncomendaCliente();
     });
 }

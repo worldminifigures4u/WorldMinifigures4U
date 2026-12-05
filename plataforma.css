@@ -1819,3 +1819,7 @@ html.admin-light-mode .plataforma-aviso-stock-caminho.tem-encomendas{
     .plataforma-lista-modal .plataforma-lista-linha,
     .plataforma-lista-modal .plataforma-lista-seletor{ grid-template-columns:1fr; }
 }
+
+/* Janela da encomenda aberta a partir da ficha do cliente: por cima da ficha */
+#clientes-encomenda-modal{ z-index:10050; }
+#admin-imagem-modal{ z-index:20000; }

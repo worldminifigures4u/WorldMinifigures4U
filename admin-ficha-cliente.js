@@ -847,7 +847,12 @@
         fechar.addEventListener('click', fecharFichaClienteAdmin);
         ligarFechoPorFundoModal(modal, fecharFichaClienteAdmin);
         document.addEventListener('keydown', (evento) => {
-            if (evento.key === 'Escape' && !modal.hidden) fecharFichaClienteAdmin();
+            if (evento.key !== 'Escape' || modal.hidden || evento.defaultPrevented) return;
+            // Se a janela da encomenda estiver aberta por cima da ficha, o Escape fecha só essa janela.
+            const encomendaModal = document.getElementById('clientes-encomenda-modal');
+            if (encomendaModal && !encomendaModal.hidden
+                && (Number(getComputedStyle(encomendaModal).zIndex) || 0) > (Number(getComputedStyle(modal).zIndex) || 0)) return;
+            fecharFichaClienteAdmin();
         });
         eventosConfigurados = true;
     }

@@ -19,17 +19,21 @@
     <link rel="apple-touch-icon" href="fp-ring-favicon-192.png">
     <link rel="stylesheet" href="styles.css?v=20261016-limpar-sem-tapar">
     <link rel="stylesheet" href="styles-admin.css?v=20260920-exportar-azul">
-    <link rel="stylesheet" href="plataforma.css?v=20261204-lista-ecra-inteiro">
+    <link rel="stylesheet" href="plataforma.css?v=20261205-encomenda-na-ficha">
     <link rel="stylesheet" href="admin-light.css?v=20261130-ex-laranja">
     <link rel="stylesheet" href="admin-cliente.css?v=20260930-ficha-com-molduras" media="print" data-async-css>
     <link rel="stylesheet" href="clientes.css?v=20260926-links-padrao" media="print" data-async-css>
     <link rel="stylesheet" href="morada-formato.css?v=20260714-ficha-cliente" media="print" data-async-css>
     <link rel="stylesheet" href="styles-tema.css?v=20260721-sem-underline" media="print" data-async-css>
+    <link rel="stylesheet" href="encomendas.css?v=20261114-aguarda-linha" media="print" data-async-css>
+    <link rel="stylesheet" href="admin-imagem.css?v=20260917-fechar-texto" media="print" data-async-css>
     <noscript>
         <link rel="stylesheet" href="admin-cliente.css?v=20260930-ficha-com-molduras">
         <link rel="stylesheet" href="clientes.css?v=20260926-links-padrao">
         <link rel="stylesheet" href="morada-formato.css?v=20260714-ficha-cliente">
         <link rel="stylesheet" href="styles-tema.css?v=20260721-sem-underline">
+        <link rel="stylesheet" href="encomendas.css?v=20261114-aguarda-linha">
+        <link rel="stylesheet" href="admin-imagem.css?v=20260917-fechar-texto">
     </noscript>
     <script src="async-css.js?v=20260713-r25"></script>
     <link rel="stylesheet" href="aviso-flutuante.css?v=20261004-topo-uma-linha">
@@ -229,13 +233,31 @@
             <p class="wallapop-status" id="admin-cliente-status" aria-live="polite"></p>
         </div>
     </div>
+
+    <div class="admin-imagem-modal" id="admin-imagem-modal" hidden role="dialog" aria-modal="true" aria-label="Fotografia do produto">
+        <button type="button" class="admin-imagem-modal-fechar" id="admin-imagem-modal-fechar">Fechar</button>
+        <img id="admin-imagem-modal-foto" alt="">
+    </div>
+
+    <div class="clientes-encomenda-modal admin-encomenda-modal" id="clientes-encomenda-modal" hidden role="dialog" aria-modal="true" aria-labelledby="clientes-encomenda-titulo">
+        <div class="clientes-encomenda-dialogo admin-encomenda-modal-dialogo">
+            <div class="clientes-encomenda-topo admin-encomenda-modal-topo">
+                <h2 id="clientes-encomenda-titulo">Consulta de encomenda</h2>
+                <div class="admin-encomenda-modal-acoes" id="clientes-encomenda-modal-acoes"></div>
+                <button type="button" class="admin-encomenda-modal-fechar admin-encomenda-modal-botao" id="clientes-encomenda-fechar">Fechar</button>
+            </div>
+            <div id="clientes-encomenda-conteudo" class="clientes-encomenda-conteudo admin-encomenda-modal-conteudo"></div>
+            <p class="wallapop-status" id="clientes-encomenda-status" aria-live="polite"></p>
+        </div>
+    </div>
 <script src="supabase-cdn.js?v=20260913-timeout" defer></script>
 <script src="app-config.js?v=20260930-dialogo-fechar" defer></script>
 <script src="agenda-alertas.js?v=20260920-entre-abas" defer></script>
 <script src="app-portes.js?v=20261031-inpost-495" defer></script>
+<script src="admin-encomenda-loader.js?v=20261205-encomenda-na-ficha" defer></script>
 <script src="admin-theme.js?v=20260826-light-mode" defer></script>
 <script src="avisos-stock-admin.js?v=20260920-gravar-texto" defer></script>
-    <script src="plataforma.js?v=20261204-whatsapp-total" defer></script>
+    <script src="plataforma.js?v=20261205-encomenda-na-ficha" defer></script>
 <script src="campo-limpar.js?v=20261003-lados-trocados" defer></script>
 <script src="inline-listeners-base.js?v=20260929-menu-telemovel" defer></script>
 <script src="inline-listeners-admin.js?v=20260713-r25" defer></script>

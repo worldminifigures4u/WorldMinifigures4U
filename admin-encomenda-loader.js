@@ -42,7 +42,7 @@
         if (!promessaModal) {
             promessaModal = garantirAdminEncomendaVista()
                 .then(function () {
-                    return carregarScript('clientes-encomenda-modal.js?v=20260925-modal-unico');
+                    return carregarScript('clientes-encomenda-modal.js?v=20261205-encomenda-na-ficha');
                 })
                 .then(function () {
                     if (typeof configurarModalEncomendaCliente === 'function' && !modalConfigurado) {
