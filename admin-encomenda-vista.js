@@ -1251,13 +1251,25 @@ window.AdminEncomendaVista = (function () {
         return caminhos.length;
     }
 
-    async function carregarAnexos(encomenda, lista, status) {
-        status.textContent = "A carregar anexos...";
+    // opcoes.silencioso: verificação automática em segundo plano (sem "A carregar..." e sem refazer a lista
+    // se os anexos forem os mesmos, para não piscar). opcoes.haPendentes: há ficheiros escolhidos por gravar.
+    async function carregarAnexos(encomenda, lista, status, opcoes = {}) {
+        const silencioso = opcoes.silencioso === true;
+        const haPendentes = typeof opcoes.haPendentes === "function" ? opcoes.haPendentes : () => false;
+        if (!silencioso) status.textContent = "A carregar anexos...";
         try {
             const anexos = await listarAnexos(encomenda);
+            const chave = anexos.map(item => item.name).join("|");
+            if (silencioso && lista.dataset.chaveAnexos === chave) {
+                atualizarContagemAnexosLista(encomenda, anexos.length);
+                return anexos.length;
+            }
+            lista.dataset.chaveAnexos = chave;
             lista.replaceChildren();
             if (!anexos.length) {
-                lista.appendChild(criarElemento("p", "admin-encomenda-anexos-vazio", "Sem anexos."));
+                const vazio = criarElemento("p", "admin-encomenda-anexos-vazio", "Sem anexos.");
+                vazio.hidden = haPendentes();
+                lista.appendChild(vazio);
             } else {
                 anexos.forEach(anexo => {
                     const linha = criarElemento("div", "admin-encomenda-anexo");
@@ -1293,16 +1305,21 @@ window.AdminEncomendaVista = (function () {
                             apagar.disabled = false;
                             return;
                         }
-                        await carregarAnexos(encomenda, lista, status);
+                        await carregarAnexos(encomenda, lista, status, { haPendentes });
                     });
                     linha.append(nome, abrir, apagar);
                     lista.appendChild(linha);
                 });
             }
             atualizarContagemAnexosLista(encomenda, anexos.length);
-            status.textContent = "";
+            if (!silencioso) status.textContent = "";
             return anexos.length;
         } catch (error) {
+            if (silencioso) {
+                console.warn("Verificação de anexos falhou.", error);
+                return null;
+            }
+            delete lista.dataset.chaveAnexos;
             lista.replaceChildren();
             status.textContent = "Anexos indisponíveis. Execute primeiro o ficheiro SQL de configuração.";
             console.warn("Erro ao carregar anexos da encomenda.", error);
@@ -1445,6 +1462,7 @@ window.AdminEncomendaVista = (function () {
         const lista = criarElemento("div", "admin-encomenda-anexos-lista");
         const statusAnexos = criarElemento("p", "admin-encomenda-gestao-status");
         const concluida = estadoNormalizado(encomenda.estado) === "Concluído";
+        let haAnexosPendentes = () => false;
 
         if (concluida) {
             // Concluída: só mostra os anexos que existirem, sem frases.
@@ -1482,6 +1500,7 @@ window.AdminEncomendaVista = (function () {
             }
 
             input.addEventListener("change", atualizarAnexosPendentes);
+            haAnexosPendentes = () => Boolean(input.files?.length);
 
             bloco.temAnexosPendentes = () => Boolean(input.files?.length);
             bloco.reverterAnexos = () => {
@@ -1515,7 +1534,7 @@ window.AdminEncomendaVista = (function () {
                     }
                     input.value = "";
                     atualizarAnexosPendentes();
-                    await carregarAnexos(encomenda, lista, statusAnexos);
+                    await carregarAnexos(encomenda, lista, statusAnexos, { haPendentes: haAnexosPendentes });
                     statusAnexos.textContent = `${ficheiros.length} anexo(s) gravado(s).`;
                     return true;
                 } catch (error) {
@@ -1532,7 +1551,7 @@ window.AdminEncomendaVista = (function () {
         bloco.carregarAnexos = async () => {
             if (bloco.dataset.anexosCarregados === "true") return;
             bloco.dataset.anexosCarregados = "true";
-            let quantidadeAnexos = await carregarAnexos(encomenda, lista, statusAnexos);
+            let quantidadeAnexos = await carregarAnexos(encomenda, lista, statusAnexos, { haPendentes: haAnexosPendentes });
             // Ao voltar a este separador (ex.: depois de criar a etiqueta no "Abrir envio" do Wallapop,
             // que a junta à encomenda), vê os anexos de 3 em 3 s durante até 30 s e pára quando aparece um novo.
             let verificacao = null;
@@ -1549,7 +1568,7 @@ window.AdminEncomendaVista = (function () {
                 const quantidadeAntes = quantidadeAnexos;
                 const verificar = async () => {
                     if (!bloco.isConnected || Date.now() - inicio > 30000) { pararVerificacao(); return; }
-                    const quantidade = await carregarAnexos(encomenda, lista, statusAnexos);
+                    const quantidade = await carregarAnexos(encomenda, lista, statusAnexos, { silencioso: true, haPendentes: haAnexosPendentes });
                     if (quantidade !== null) quantidadeAnexos = quantidade;
                     if (quantidade !== null && quantidadeAntes !== null && quantidade > quantidadeAntes) pararVerificacao();
                 };
