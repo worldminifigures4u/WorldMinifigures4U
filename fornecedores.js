@@ -28,6 +28,9 @@ var fornecedorCarregamentoScrollPendente = false;
 var FORNECEDOR_LISTA_MAX_CARACTERES = 30000;
 var FORNECEDOR_LISTA_MAX_LINHAS = 500;
 var fornecedorPedidosAbertos = new Set();
+// Quantidades "a receber" que o utilizador já mexeu (Limpar / ✓ / escrever), por encomenda e linha.
+// Mantêm-se ao ordenar e ao fechar/abrir a encomenda; apagam-se depois de Receber.
+var fornecedorReceberRascunho = new Map();
 var fornecedorPedidoAlvoJuntar = null;
 var mapasClient = null;
 var mapasProdutos = [];
@@ -118,7 +121,7 @@ function garantirFornecedoresEdicaoPedido() {
 function garantirFornecedoresPrintReceive() {
     if (window.FornecedoresPrintReceive) return Promise.resolve();
     if (!__fornecedoresPrintPromessa) {
-        __fornecedoresPrintPromessa = carregarScriptAdmin("fornecedores-print-receive.js?v=20261014-txt-sem-stock");
+        __fornecedoresPrintPromessa = carregarScriptAdmin("fornecedores-print-receive.js?v=20261206-receber-rascunho");
     }
     return __fornecedoresPrintPromessa;
 }
@@ -5744,7 +5747,11 @@ function renderizarPedidoFornecedorProdutosTabela(caixa, pedido) {
         input.min = "0";
         input.max = String(restante);
         input.step = "1";
-        input.value = restante > 0 ? restante : 0;
+        const chaveRascunho = `${pedido.id}:${indiceOriginal}:${restante}`;
+        input.value = fornecedorReceberRascunho.has(chaveRascunho)
+            ? fornecedorReceberRascunho.get(chaveRascunho)
+            : (restante > 0 ? restante : 0);
+        input.addEventListener("input", () => fornecedorReceberRascunho.set(chaveRascunho, input.value));
         input.className = "mapa-quantidade-input fornecedor-recebido-input";
         input.dataset.pedido = pedido.id;
         input.dataset.produto = item.id;

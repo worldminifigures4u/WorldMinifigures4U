@@ -398,6 +398,11 @@ async function receberPedidoFornecedor(id) {
         fornecedorPedidos = fornecedorPedidos.map(item => String(item.id) === idPedido ? atualizado : item);
         guardarPedidosFornecedores();
         await carregarCatalogoFornecedores();
+        if (typeof fornecedorReceberRascunho !== "undefined") {
+            Array.from(fornecedorReceberRascunho.keys())
+                .filter(chave => chave.startsWith(`${idPedido}:`))
+                .forEach(chave => fornecedorReceberRascunho.delete(chave));
+        }
 
         renderizarResultadosFornecedor();
         renderizarPedidosFornecedores();
