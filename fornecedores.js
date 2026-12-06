@@ -671,16 +671,6 @@ function adicionarLinhaFiltroMarcacaoFornecedor() {
     renderizarLinhasFiltroMarcacaoFornecedor();
 }
 
-// Fornecedores cuja marcação aparece sempre como coluna na tabela.
-function obterColunasMarcacaoFornecedor(fornecedorEncomenda, filtrosMarcacao) {
-    const nomes = [];
-    (filtrosMarcacao || []).forEach(filtro => {
-        const nome = resolverFornecedorMarcacaoFiltro(filtro.fornecedor, fornecedorEncomenda);
-        if (nome && nome !== "Outro" && !nomes.includes(nome)) nomes.push(nome);
-    });
-    return nomes;
-}
-
 function ligarFiltrosMarcacaoFornecedor() {
     const ligarCaixa = caixa => {
         if (!caixa) return;
@@ -3915,14 +3905,13 @@ function atualizarQtdVistaFornecedor(idsVista) {
     document.querySelectorAll(".fornecedor-qtd-vista").forEach((el) => { el.textContent = textoQtdVistaFornecedor(total); });
 }
 
-function criarTheadTabelaEncomendaFornecedor(totalQtdVista = 0, colunasMarcacao = []) {
+function criarTheadTabelaEncomendaFornecedor(totalQtdVista = 0) {
     const thead = document.createElement("thead");
     const cabecalho = document.createElement("tr");
     [
         ["", "mapas-col-foto", ""],
         ["Nome", "mapas-col-nome", "nome"],
         ["Ref.", "mapas-col-ref", "ref"],
-        ...colunasMarcacao.map(nome => [nome, "mapas-col-marcacao-fornecedor", ""]),
         ["Stock", "mapas-col-stock", "stock"],
         ["Prev.", "mapas-col-previsto", "previsto"],
         ["Qtd", "mapas-col-qtd", "qtd"],
@@ -3934,7 +3923,6 @@ function criarTheadTabelaEncomendaFornecedor(totalQtdVista = 0, colunasMarcacao 
         botao.type = "button";
         botao.textContent = texto;
         botao.tabIndex = -1;
-        if (classe === "mapas-col-marcacao-fornecedor") th.title = `Marcação em ${texto}`;
         if (coluna === "qtd") {
             const soma = document.createElement("span");
             soma.className = "fornecedor-qtd-vista";
@@ -3994,11 +3982,7 @@ function renderizarResultadosFornecedorTabelaEncomenda(caixa, resultados) {
 
     const idsVista = resultados.map(({ produto }) => produto.id);
     const totalQtdVista = idsVista.reduce((soma, id) => soma + Math.max(0, obterQuantidadeSelecionadaFornecedor(id)), 0);
-    const colunasMarcacao = obterColunasMarcacaoFornecedor(
-        document.getElementById("fornecedor-nome")?.value || "",
-        obterFiltrosMarcacaoFornecedor(true)
-    );
-    tabela.appendChild(criarTheadTabelaEncomendaFornecedor(totalQtdVista, colunasMarcacao));
+    tabela.appendChild(criarTheadTabelaEncomendaFornecedor(totalQtdVista));
 
     const tbody = document.createElement("tbody");
     const resultadosOrdenados = resultados
@@ -4035,20 +4019,6 @@ function renderizarResultadosFornecedorTabelaEncomenda(caixa, resultados) {
         refCelula.className = "mapas-col-ref";
         refCelula.textContent = atual.referencia || "-";
         linha.appendChild(refCelula);
-
-        colunasMarcacao.forEach(nomeFornecedor => {
-            const estado = classificarValorFornecedor(obterValorFornecedorProduto(atual, nomeFornecedor));
-            const texto = String(estado.texto || "").trim();
-            const vazio = !texto || texto === "-" || texto === "Disponível";
-            const celula = document.createElement("td");
-            celula.className = "mapas-col-marcacao-fornecedor";
-            celula.title = `${nomeFornecedor}: ${vazio ? "sem OS nem EX" : texto}`;
-            const etiqueta = document.createElement("span");
-            etiqueta.className = `fornecedor-marcacao-etiqueta ${vazio ? "vazia" : (estado.tipo || "")}${estado.ex ? " com-ex" : ""}`;
-            etiqueta.textContent = vazio ? "—" : texto;
-            celula.appendChild(etiqueta);
-            linha.appendChild(celula);
-        });
 
         linha.appendChild(criarCelulaMapaFornecedor(stockNumero, `mapas-col-stock mapa-stock-celula ${stockNumero < 0 ? "sem-stock" : ""} ${stockNumero === 0 ? "valor-zero" : ""}`));
         const previstoClasses = [

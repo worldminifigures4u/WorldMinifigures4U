@@ -1795,7 +1795,7 @@ html.admin-light-mode body.cabecalho-com-admin .mapas-produto-marcacoes-resumo-d
     color:#475569 !important;
 }
 
-/* Compras: caixa das marcações (fornecedor, 2.º e 3.º) e etiquetas das colunas no modo claro */
+/* Compras: caixa das marcações (fornecedor, 2.º e 3.º) no modo claro */
 html.admin-light-mode body.cabecalho-com-admin #fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-filtros-marcacao-bloco{
     background:#f8fafc !important;
     border-color:#d7dee8 !important;
@@ -1803,8 +1803,3 @@ html.admin-light-mode body.cabecalho-com-admin #fornecedores-aplicacao .forneced
 html.admin-light-mode body.cabecalho-com-admin #fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-filtro-marcacao-segundo{
     border-left-color:#d7dee8 !important;
 }
-html.admin-light-mode body.cabecalho-com-admin .fornecedor-marcacao-etiqueta.vazia{ color:#94a3b8 !important; }
-html.admin-light-mode body.cabecalho-com-admin .fornecedor-marcacao-etiqueta.os{ background:#fde8e6 !important; color:#b42318 !important; }
-html.admin-light-mode body.cabecalho-com-admin :is(.fornecedor-marcacao-etiqueta.ex, .fornecedor-marcacao-etiqueta.disponivel.com-ex){ background:#ffedd5 !important; color:#c2410c !important; }
-html.admin-light-mode body.cabecalho-com-admin :is(.fornecedor-marcacao-etiqueta.encomendado, .fornecedor-marcacao-etiqueta.solicitada){ background:#fef3c7 !important; color:#92400e !important; }
-html.admin-light-mode body.cabecalho-com-admin .fornecedor-marcacao-etiqueta.disponivel:not(.com-ex){ color:#16803a !important; }

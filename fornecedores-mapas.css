@@ -6812,40 +6812,6 @@ html.admin-light-mode .fornecedor-pedido-modal-compradas .fornecedor-compradas-c
 }
 .pagina-fornecedores-unificada .fornecedor-filtros-marcacao-extra { display: none !important; }
 
-/* Colunas com a marcação de cada fornecedor */
-#fornecedores-aplicacao .fornecedor-tabela-encomenda :is(th, td).mapas-col-marcacao-fornecedor {
-    width: 96px;
-    min-width: 88px;
-    max-width: 120px;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-#fornecedores-aplicacao .fornecedor-tabela-encomenda th.mapas-col-marcacao-fornecedor button {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-}
-.fornecedor-marcacao-etiqueta {
-    display: inline-block;
-    padding: 1px 6px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: 800;
-    line-height: 1.5;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    vertical-align: middle;
-}
-.fornecedor-marcacao-etiqueta.vazia { color: #666; font-weight: 400; }
-.fornecedor-marcacao-etiqueta.os { background: rgba(255, 107, 107, .16); color: #ff6b6b; }
-.fornecedor-marcacao-etiqueta.ex,
-.fornecedor-marcacao-etiqueta.disponivel.com-ex { background: rgba(255, 159, 28, .16); color: #ff9f1c; }
-.fornecedor-marcacao-etiqueta.encomendado,
-.fornecedor-marcacao-etiqueta.solicitada { background: rgba(255, 196, 0, .14); color: #ffc400; }
-.fornecedor-marcacao-etiqueta.disponivel:not(.com-ex) { color: #39d353; }
 
 @media (max-width: 760px) {
     .pagina-fornecedores-unificada .fornecedor-controles-unificados .fornecedor-filtro-marcacao-segundo {
