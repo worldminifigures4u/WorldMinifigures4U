@@ -5750,7 +5750,7 @@ function renderizarPedidoFornecedorProdutosTabela(caixa, pedido) {
         input.dataset.produto = item.id;
         input.dataset.indice = String(indiceOriginal);
         input.setAttribute("aria-label", `Quantidade a receber de ${item.nome || "produto"}`);
-        // ✓ ao lado: põe a quantidade em falta (ou volta a 0), para ir picando as figuras que chegaram.
+        // ✓ à direita: põe a quantidade em falta (ou volta a 0), para ir picando as figuras que chegaram.
         const picar = document.createElement("button");
         picar.type = "button";
         picar.className = "fornecedor-receber-picar";
@@ -5772,7 +5772,7 @@ function renderizarPedidoFornecedorProdutosTabela(caixa, pedido) {
         atualizarPicar();
         const qtdGrupo = document.createElement("div");
         qtdGrupo.className = "fornecedor-receber-grupo";
-        qtdGrupo.append(picar, input);
+        qtdGrupo.append(input, picar);
         qtdCelula.appendChild(qtdGrupo);
         linha.appendChild(qtdCelula);
 
