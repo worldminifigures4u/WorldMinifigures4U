@@ -2097,9 +2097,31 @@ function abrirRevisaoListaProdutosPlataforma() {
             select.appendChild(option);
         });
         select.value = linha.produtoId;
+        // Miniatura do produto escolhido, para confirmar a figura de relance.
+        const miniatura = document.createElement('img');
+        miniatura.className = 'plataforma-lista-miniatura';
+        miniatura.alt = '';
+        miniatura.loading = 'lazy';
+        miniatura.onerror = () => {
+            if (miniatura.src !== WALLAPOP_SEM_IMAGEM) miniatura.src = WALLAPOP_SEM_IMAGEM;
+        };
+        const atualizarMiniaturaLinha = (produtoSelecionado) => {
+            miniatura.classList.toggle('vazia', !produtoSelecionado);
+            if (!produtoSelecionado) {
+                miniatura.removeAttribute('src');
+                miniatura.alt = '';
+                miniatura.title = '';
+                return;
+            }
+            const origem = otimizarImagemWallapop(obterImagemWallapop(produtoSelecionado), 120) || WALLAPOP_SEM_IMAGEM;
+            if (miniatura.getAttribute('src') !== origem) miniatura.src = origem;
+            miniatura.alt = produtoSelecionado.nome || '';
+            miniatura.title = produtoSelecionado.nome || '';
+        };
         const atualizarAvisoStockLinha = () => {
             item.querySelector('.plataforma-aviso-stock-linha')?.remove();
             const produtoSelecionado = wallapopProdutos.find(produto => String(produto.id) === String(select.value));
+            atualizarMiniaturaLinha(produtoSelecionado);
             const disponivel = obterStockDisponivelPlataforma(produtoSelecionado);
             const pedidas = Math.max(1, Number(linha.quantidade) || 1);
             if (!produtoSelecionado || disponivel === null || disponivel >= pedidas) return;
@@ -2161,7 +2183,7 @@ function abrirRevisaoListaProdutosPlataforma() {
                 atualizarAvisoStockLinha();
             }, 120);
         });
-        seletorArea.append(select, pesquisaManual);
+        seletorArea.append(miniatura, select, pesquisaManual);
         item.append(original, seletorArea);
         atualizarAvisoStockLinha();
         lista.appendChild(item);

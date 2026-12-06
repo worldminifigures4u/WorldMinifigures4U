@@ -1823,3 +1823,25 @@ html.admin-light-mode .plataforma-aviso-stock-caminho.tem-encomendas{
 /* Janela da encomenda aberta a partir da ficha do cliente: por cima da ficha */
 #clientes-encomenda-modal{ z-index:10050; }
 #admin-imagem-modal{ z-index:20000; }
+
+/* Rever lista: miniatura do produto escolhido à esquerda da escolha */
+.plataforma-lista-modal .plataforma-lista-seletor{
+    grid-template-columns:48px minmax(0, 1fr) minmax(160px, 240px);
+    align-items:center;
+}
+.plataforma-lista-miniatura{
+    width:48px;
+    height:48px;
+    border-radius:5px;
+    object-fit:cover;
+    background:#fff;
+    display:block;
+}
+.plataforma-lista-miniatura.vazia{
+    background:#2a2a2a;
+    border:1px dashed #444;
+}
+@media (max-width:760px){
+    .plataforma-lista-modal .plataforma-lista-seletor{ grid-template-columns:48px minmax(0, 1fr); }
+    .plataforma-lista-modal .plataforma-lista-seletor .plataforma-lista-pesquisa{ grid-column:1 / -1; }
+}
