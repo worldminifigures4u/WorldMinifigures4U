@@ -5683,8 +5683,8 @@ body.fornecedores-vista-lista .fornecedores-coluna-direita .fornecedores-cabecal
     box-shadow: none !important;
 }
 #fornecedores-aplicacao .fornecedor-lista-controles.mapas-lista-controles.fornecedor-controles-unificados {
-    grid-template-columns: max-content max-content max-content max-content max-content !important;
-    grid-template-areas: "voltar fornecedor marcacoes top arquivado" !important;
+    grid-template-columns: max-content max-content max-content max-content !important;
+    grid-template-areas: "voltar marcacoes top arquivado" !important;
     column-gap: 8px;
 }
 .fornecedores-btn-voltar-lista {
@@ -5711,7 +5711,7 @@ body.fornecedores-vista-lista .fornecedores-coluna-direita .fornecedores-cabecal
 @media (max-width: 900px) {
     #fornecedores-aplicacao .fornecedor-lista-controles.mapas-lista-controles.fornecedor-controles-unificados {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        grid-template-areas: "voltar voltar" "fornecedor fornecedor" "marcacoes marcacoes" "top arquivado" !important;
+        grid-template-areas: "voltar voltar" "marcacoes marcacoes" "top arquivado" !important;
     }
     .fornecedores-btn-voltar-lista { justify-self: start; margin-right: 0; }
 }
@@ -6810,7 +6810,6 @@ html.admin-light-mode .fornecedor-pedido-modal-compradas .fornecedor-compradas-c
     width: auto;
     min-width: 0;
 }
-.pagina-fornecedores-unificada .fornecedor-filtros-marcacao-extra { display: none !important; }
 
 
 @media (max-width: 760px) {
@@ -6823,22 +6822,51 @@ html.admin-light-mode .fornecedor-pedido-modal-compradas .fornecedor-compradas-c
 /* Ecrãs mais estreitos: as marcações (fornecedor + 2.º + 3.º) passam para a linha de baixo */
 @media (min-width: 901px) and (max-width: 1240px) {
     #fornecedores-aplicacao .fornecedor-lista-controles.mapas-lista-controles.fornecedor-controles-unificados {
-        grid-template-columns: max-content max-content max-content max-content !important;
+        grid-template-columns: max-content max-content minmax(0, 1fr) !important;
+        justify-items: start;
         grid-template-areas:
-            "voltar fornecedor top arquivado"
-            "marcacoes marcacoes marcacoes marcacoes" !important;
+            "voltar top arquivado"
+            "marcacoes marcacoes marcacoes" !important;
     }
 }
 
-/* As marcações dos fornecedores ficam numa caixa própria; Top e Arquivado ficam claramente à parte */
+/* Uma caixa por fornecedor: 1.ª = Encomendar a + Ficha + Marcação; 2.ª e 3.ª = fornecedor + marcação */
 #fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-filtros-marcacao-bloco {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    margin-right: 8px;
+}
+#fornecedores-aplicacao .fornecedor-controles-unificados :is(.fornecedor-filtros-marcacao, .fornecedor-filtros-marcacao-extra) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 8px;
+    width: auto;
+    padding: 0;
+}
+#fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-filtros-marcacao-extra .fornecedor-filtro-marcacao-linha {
+    max-width: none;
+}
+#fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-caixa-fornecedor {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
     padding: 6px 10px 8px;
     border: 1px solid #383838;
     border-radius: 8px;
     background: rgba(255, 255, 255, .025);
-    margin-right: 8px;
 }
+#fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-caixa-fornecedor .fornecedor-filtro-marcacao-segundo,
 #fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-filtro-marcacao-segundo {
-    padding-left: 10px;
-    border-left: 1px solid #383838;
+    padding-left: 0;
+    border-left: 0;
+}
+#fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-caixa-principal .fornecedor-seletor-label {
+    grid-area: auto;
+    margin: 0;
 }

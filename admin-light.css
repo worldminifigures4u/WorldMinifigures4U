@@ -1795,11 +1795,8 @@ html.admin-light-mode body.cabecalho-com-admin .mapas-produto-marcacoes-resumo-d
     color:#475569 !important;
 }
 
-/* Compras: caixa das marcações (fornecedor, 2.º e 3.º) no modo claro */
-html.admin-light-mode body.cabecalho-com-admin #fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-filtros-marcacao-bloco{
+/* Compras: caixas de cada fornecedor no modo claro */
+html.admin-light-mode body.cabecalho-com-admin #fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-caixa-fornecedor{
     background:#f8fafc !important;
     border-color:#d7dee8 !important;
-}
-html.admin-light-mode body.cabecalho-com-admin #fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-filtro-marcacao-segundo{
-    border-left-color:#d7dee8 !important;
 }

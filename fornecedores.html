@@ -19,8 +19,8 @@
     <link rel="apple-touch-icon" href="fp-ring-favicon-192.png">
     <link rel="stylesheet" href="styles.css?v=20261016-limpar-sem-tapar">
     <link rel="stylesheet" href="styles-admin.css?v=20260920-guardar-verde">
-    <link rel="stylesheet" href="fornecedores-mapas.css?v=20261206-sem-colunas-marcacao">
-    <link rel="stylesheet" href="admin-light.css?v=20261206-sem-colunas-marcacao">
+    <link rel="stylesheet" href="fornecedores-mapas.css?v=20261206-caixa-por-fornecedor">
+    <link rel="stylesheet" href="admin-light.css?v=20261206-caixa-por-fornecedor">
     <link rel="stylesheet" href="admin-cliente.css?v=20260930-ficha-com-molduras" media="print" data-async-css>
     <link rel="stylesheet" href="styles-tema.css?v=20260721-sem-underline" media="print" data-async-css>
     <link rel="stylesheet" href="admin-imagem.css?v=20260917-fechar-texto" media="print" data-async-css>
@@ -82,13 +82,6 @@
         <section class="fornecedores-grid fornecedores-grid-unificada">
             <section class="fornecedores-painel fornecedores-painel-mapa" id="fornecedores-escolher" aria-label="Produtos para fornecedor">
                 <div class="fornecedor-lista-controles mapas-lista-controles fornecedor-controles-unificados">
-                    <label class="fornecedor-seletor-label" for="fornecedor-nome">
-                        Encomendar a
-                        <span class="fornecedor-seletor-linha">
-                            <select id="fornecedor-nome"></select>
-                            <button type="button" id="btn-editar-fornecedor-selecionado" class="fornecedor-btn-editar-ficha" title="Abrir a ficha do fornecedor escolhido">Ficha</button>
-                        </span>
-                    </label>
                     <label class="fornecedor-controle-filtro-compacto" for="fornecedor-filtro-marcacao-fornecedor" title="Fornecedor onde verificar a marcação OS/EX" hidden>
                         Ver marcação em
                         <select id="fornecedor-filtro-marcacao-fornecedor">
@@ -107,7 +100,17 @@
                         </select>
                     </label>
                     <div class="fornecedor-filtros-marcacao-bloco" aria-label="Filtros de marcacao por fornecedor">
-                        <div id="fornecedor-filtros-marcacao" class="fornecedor-filtros-marcacao"></div>
+                        <div class="fornecedor-caixa-fornecedor fornecedor-caixa-principal">
+                            <label class="fornecedor-seletor-label" for="fornecedor-nome">
+                                Encomendar a
+                                <span class="fornecedor-seletor-linha">
+                                    <select id="fornecedor-nome"></select>
+                                    <button type="button" id="btn-editar-fornecedor-selecionado" class="fornecedor-btn-editar-ficha" title="Abrir a ficha do fornecedor escolhido">Ficha</button>
+                                </span>
+                            </label>
+                            <div id="fornecedor-filtros-marcacao" class="fornecedor-filtros-marcacao"></div>
+                        </div>
+                        <div id="fornecedor-filtros-marcacao-extra" class="fornecedor-filtros-marcacao-extra"></div>
                     </div>
                     <label class="fornecedor-controle-filtro-compacto" for="fornecedor-filtro-top" title="Filtro Top">
                         Top
@@ -222,7 +225,7 @@
 <script src="app-config.js?v=20260930-dialogo-fechar" defer></script>
 <script src="agenda-alertas.js?v=20260920-entre-abas" defer></script>
 <script src="admin-theme.js?v=20260826-light-mode" defer></script>
-    <script src="fornecedores.js?v=20261206-sem-colunas-marcacao" defer></script>
+    <script src="fornecedores.js?v=20261206-caixa-por-fornecedor" defer></script>
 <script src="campo-limpar.js?v=20261003-lados-trocados" defer></script>
 <script src="inline-listeners-base.js?v=20260929-menu-telemovel" defer></script>
 <script src="inline-listeners-admin.js?v=20260713-r25" defer></script>

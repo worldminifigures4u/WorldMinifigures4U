@@ -738,7 +738,7 @@ function garantirFichaProdutoEstatisticas() {
     if (window.MapasProdutoModal) return Promise.resolve();
     if (!promessaFichaProdutoEstatisticas) {
         promessaFichaProdutoEstatisticas = Promise.all([
-            carregarRecursoEstatisticas('css', 'fornecedores-mapas.css?v=20261206-sem-colunas-marcacao'),
+            carregarRecursoEstatisticas('css', 'fornecedores-mapas.css?v=20261206-caixa-por-fornecedor'),
             carregarRecursoEstatisticas('js', 'mapas-produto-modal.js?v=20261202-os-barra-ex')
         ]).catch(erro => {
             promessaFichaProdutoEstatisticas = null;

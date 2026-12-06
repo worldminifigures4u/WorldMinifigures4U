@@ -618,7 +618,7 @@ function escolherFornecedorExtraMarcacao(preferido, jaUsados = []) {
     return ativos.find(nome => nome !== atual && !jaUsados.includes(nome)) || ativos.find(nome => nome !== atual) || ativos[0] || "";
 }
 
-// Barra de cima: marcação do fornecedor escolhido + 2.º e 3.º fornecedores (sempre visíveis).
+// Barra de cima, uma caixa por fornecedor: 1.ª = Encomendar a + Ficha + Marcação; 2.ª e 3.ª = fornecedor + marcação.
 function renderizarLinhasFiltroMarcacaoFornecedor(filtros = null) {
     const caixaPrincipal = document.getElementById("fornecedor-filtros-marcacao");
     const caixaExtra = document.getElementById("fornecedor-filtros-marcacao-extra");
@@ -662,7 +662,8 @@ function renderizarLinhasFiltroMarcacaoFornecedor(filtros = null) {
         par.append(selFornecedor, selEstado);
         grupo.appendChild(par);
         linha.appendChild(grupo);
-        caixaPrincipal.appendChild(linha);
+        linha.classList.add("fornecedor-caixa-fornecedor");
+        (caixaExtra || caixaPrincipal).appendChild(linha);
     }
     guardarFiltrosPrepararFornecedor();
 }
