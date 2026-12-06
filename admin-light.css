@@ -1768,3 +1768,43 @@ html.admin-light-mode body.cabecalho-com-admin .mapas-produto-leitura-valor.abai
 html.admin-light-mode body.cabecalho-com-admin #mapas-produto-modal input.abaixo-recomendado{
     color:#c2410c !important;
 }
+
+/* Ficha do produto: tabela "Marcações atuais" no modo claro */
+html.admin-light-mode body.cabecalho-com-admin .mapas-produto-marcacoes-resumo-tabela{
+    background:#fff !important;
+    border-color:#d7dee8 !important;
+}
+html.admin-light-mode body.cabecalho-com-admin .mapas-produto-marcacoes-resumo-tabela > *{
+    border-bottom-color:#e2e8f0 !important;
+    color:#111827 !important;
+}
+html.admin-light-mode body.cabecalho-com-admin .mapas-produto-marcacoes-resumo-cabecalho{
+    background:#edf2f8 !important;
+    color:#475569 !important;
+}
+html.admin-light-mode body.cabecalho-com-admin :is(
+    .mapas-produto-marcacoes-resumo-estado.tipo-os,
+    .mapas-produto-marcacoes-resumo-estado.tipo-encomendada_os
+){
+    color:var(--fp-light-perigo, #b42318) !important;
+}
+html.admin-light-mode body.cabecalho-com-admin .mapas-produto-marcacoes-resumo-estado.tipo-ex{
+    color:#c2410c !important;
+}
+html.admin-light-mode body.cabecalho-com-admin .mapas-produto-marcacoes-resumo-data{
+    color:#475569 !important;
+}
+
+/* Compras: caixa das marcações (fornecedor, 2.º e 3.º) e etiquetas das colunas no modo claro */
+html.admin-light-mode body.cabecalho-com-admin #fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-filtros-marcacao-bloco{
+    background:#f8fafc !important;
+    border-color:#d7dee8 !important;
+}
+html.admin-light-mode body.cabecalho-com-admin #fornecedores-aplicacao .fornecedor-controles-unificados .fornecedor-filtro-marcacao-segundo{
+    border-left-color:#d7dee8 !important;
+}
+html.admin-light-mode body.cabecalho-com-admin .fornecedor-marcacao-etiqueta.vazia{ color:#94a3b8 !important; }
+html.admin-light-mode body.cabecalho-com-admin .fornecedor-marcacao-etiqueta.os{ background:#fde8e6 !important; color:#b42318 !important; }
+html.admin-light-mode body.cabecalho-com-admin :is(.fornecedor-marcacao-etiqueta.ex, .fornecedor-marcacao-etiqueta.disponivel.com-ex){ background:#ffedd5 !important; color:#c2410c !important; }
+html.admin-light-mode body.cabecalho-com-admin :is(.fornecedor-marcacao-etiqueta.encomendado, .fornecedor-marcacao-etiqueta.solicitada){ background:#fef3c7 !important; color:#92400e !important; }
+html.admin-light-mode body.cabecalho-com-admin .fornecedor-marcacao-etiqueta.disponivel:not(.com-ex){ color:#16803a !important; }
