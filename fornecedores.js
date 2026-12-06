@@ -5455,11 +5455,24 @@ function compararItensPedidoFornecedorPorColuna(itemA, itemB, coluna, direcao = 
     return direcao === "desc" ? -resultado : resultado;
 }
 
-function ordenarItensPedidoFornecedor(itens) {
+function ordenarItensPedidoFornecedor(itens, pedido = null) {
     const { coluna, direcao } = fornecedorPedidoItensOrdenacao;
-    return (itens || [])
-        .slice()
-        .sort((a, b) => compararItensPedidoFornecedorPorColuna(a, b, coluna, direcao));
+    const lista = (itens || []).slice();
+    if (coluna === "receber" && pedido) {
+        // Ordena pelo valor que está na célula (inclui o que foi mexido com Limpar/✓/escrito), não pelo que falta.
+        const valorCelula = item => {
+            const indice = (pedido.itens || []).indexOf(item);
+            const restante = Math.max(0, Number(item.quantidade || 0) - Number(item.recebido || 0));
+            const chave = `${pedido.id}:${indice}:${restante}`;
+            return fornecedorReceberRascunho.has(chave) ? Number(fornecedorReceberRascunho.get(chave) || 0) : restante;
+        };
+        return lista.sort((a, b) => {
+            let resultado = valorCelula(a) - valorCelula(b);
+            if (resultado === 0) resultado = compararTextoFornecedor(a?.nome, b?.nome);
+            return direcao === "desc" ? -resultado : resultado;
+        });
+    }
+    return lista.sort((a, b) => compararItensPedidoFornecedorPorColuna(a, b, coluna, direcao));
 }
 
 function criarElementoPedidoFornecedor(tag, classe, texto) {
@@ -5584,7 +5597,7 @@ function renderizarPedidoFornecedorProdutosTabela(caixa, pedido) {
     tabela.appendChild(thead);
 
     const tbody = document.createElement("tbody");
-    ordenarItensPedidoFornecedor(pedido.itens || []).forEach(item => {
+    ordenarItensPedidoFornecedor(pedido.itens || [], pedido).forEach(item => {
         const indiceOriginal = (pedido.itens || []).indexOf(item);
         const produtoAtual = obterProdutoParaPedidoFornecedor(item) || item;
         const recebido = Number(item.recebido || 0);
