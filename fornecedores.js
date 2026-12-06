@@ -5750,7 +5750,30 @@ function renderizarPedidoFornecedorProdutosTabela(caixa, pedido) {
         input.dataset.produto = item.id;
         input.dataset.indice = String(indiceOriginal);
         input.setAttribute("aria-label", `Quantidade a receber de ${item.nome || "produto"}`);
-        qtdCelula.appendChild(input);
+        // ✓ ao lado: põe a quantidade em falta (ou volta a 0), para ir picando as figuras que chegaram.
+        const picar = document.createElement("button");
+        picar.type = "button";
+        picar.className = "fornecedor-receber-picar";
+        picar.textContent = "\u2713";
+        picar.disabled = restante <= 0;
+        const atualizarPicar = () => {
+            const marcado = Number(input.value || 0) > 0;
+            picar.classList.toggle("ativo", marcado);
+            linha.classList.toggle("fornecedor-linha-a-receber", marcado);
+            picar.title = marcado ? "Voltar a 0" : `Recebida: pôr ${restante}`;
+            picar.setAttribute("aria-label", `${marcado ? "Voltar a 0" : `Marcar como recebida (${restante})`}: ${item.nome || "produto"}`);
+        };
+        picar.addEventListener("click", () => {
+            input.value = Number(input.value || 0) > 0 ? 0 : restante;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        input.addEventListener("input", atualizarPicar);
+        input.addEventListener("change", atualizarPicar);
+        atualizarPicar();
+        const qtdGrupo = document.createElement("div");
+        qtdGrupo.className = "fornecedor-receber-grupo";
+        qtdGrupo.append(picar, input);
+        qtdCelula.appendChild(qtdGrupo);
         linha.appendChild(qtdCelula);
 
         tbody.appendChild(linha);
@@ -5842,13 +5865,24 @@ function criarDetalhesPedidoFornecedor(pedido) {
         definirStatusFornecedor(`TXT da encomenda ${pedido.codigo || pedido.id} exportado.`);
         registarDataEncomendaNaExportacaoFornecedor(pedido);
     });
+    // Limpar: põe 0 em todas as quantidades a receber (ex.: chegou só um de dois caixotes) para ir picando com ✓.
+    const limparReceber = criarElementoPedidoFornecedor("button", "wallapop-botao fornecedor-pedido-botao-limpar", "Limpar");
+    limparReceber.type = "button";
+    limparReceber.title = "Pôr 0 em todas as figuras a receber";
+    limparReceber.addEventListener("click", () => {
+        detalhes.querySelectorAll(".fornecedor-recebido-input").forEach(campo => {
+            campo.value = 0;
+            campo.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        definirStatusFornecedor("Quantidades a receber postas a 0. Usa o \u2713 em cada figura que chegou.");
+    });
     const receber = criarElementoPedidoFornecedor("button", "wallapop-botao wallapop-botao-destaque wallapop-botao-guardar", "Receber");
     receber.type = "button";
     receber.addEventListener("click", () => receberPedidoFornecedor(pedido.id));
     const apagar = criarElementoPedidoFornecedor("button", "wallapop-botao admin-encomenda-apagar", "Apagar");
     apagar.type = "button";
     apagar.addEventListener("click", () => apagarPedidoFornecedor(pedido.id));
-    botoes.append(editar, exportarTxt, receber, apagar);
+    botoes.append(editar, exportarTxt, limparReceber, receber, apagar);
     acoes.append(grupoEstado, botoes);
 
     detalhes.append(acoes, produtos);

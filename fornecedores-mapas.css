@@ -6900,3 +6900,28 @@ html.admin-light-mode .fornecedor-pedido-modal-compradas .fornecedor-compradas-c
     grid-area: auto;
     margin: 0;
 }
+
+/* Receber caixote: ✓ ao lado de cada quantidade para ir picando as figuras que chegaram */
+.fornecedor-pedido-tabela td.mapas-col-qtd .fornecedor-receber-grupo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.fornecedor-receber-picar {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid #444;
+    border-radius: 6px;
+    background: #1f1f1f;
+    color: #777;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+}
+.fornecedor-receber-picar:hover:not(:disabled) { border-color: #39d353; color: #39d353; }
+.fornecedor-receber-picar.ativo { background: #1f5f2b; border-color: #39d353; color: #fff; }
+.fornecedor-receber-picar:disabled { opacity: .35; cursor: default; }
+.fornecedor-pedido-tabela tr.fornecedor-linha-a-receber td.mapas-col-qtd { background: rgba(57, 211, 83, .08); }
+.fornecedor-pedido-tabela :is(th, td).mapas-col-qtd { width: 112px; min-width: 112px; }

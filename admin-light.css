@@ -1801,3 +1801,8 @@ html.admin-light-mode body.cabecalho-com-admin #fornecedores-aplicacao .forneced
     background:#f8fafc !important;
     border-color:#d7dee8 !important;
 }
+
+/* Receber caixote: botão ✓ no modo claro */
+html.admin-light-mode body.cabecalho-com-admin .fornecedor-receber-picar{ background:#fff !important; border-color:#cbd5e1 !important; color:#94a3b8 !important; }
+html.admin-light-mode body.cabecalho-com-admin .fornecedor-receber-picar.ativo{ background:#16803a !important; border-color:#16803a !important; color:#fff !important; }
+html.admin-light-mode body.cabecalho-com-admin .fornecedor-pedido-tabela tr.fornecedor-linha-a-receber td.mapas-col-qtd{ background:#ecfdf3 !important; }
