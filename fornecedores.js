@@ -6339,6 +6339,10 @@ function renderizarPedidosFornecedores() {
         vazio.className = 'fornecedor-vazio';
         vazio.textContent = 'Ainda não existem encomendas neste estado.';
         caixa.appendChild(vazio);
+        // A janela da encomenda aberta pode ser de outro estado: atualiza-a na mesma (ex.: ordenar colunas).
+        const modalAberto = document.getElementById("fornecedor-pedido-modal");
+        const idAberto = modalAberto && !modalAberto.hidden ? modalAberto.dataset.pedidoId : "";
+        if (idAberto) renderizarModalPedidoFornecedor(idAberto);
         atualizarBotaoJuntarSelecaoFornecedor();
         return;
     }
