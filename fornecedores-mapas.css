@@ -6925,3 +6925,11 @@ html.admin-light-mode .fornecedor-pedido-modal-compradas .fornecedor-compradas-c
 .fornecedor-receber-picar:disabled { opacity: .35; cursor: default; }
 .fornecedor-pedido-tabela tr.fornecedor-linha-a-receber td.mapas-col-qtd { background: rgba(57, 211, 83, .08); }
 .fornecedor-pedido-tabela :is(th, td).mapas-col-qtd { width: 112px; min-width: 112px; }
+
+/* Escolher encomenda: cada estado com a sua cor (o .estado-encomenda das encomendas punha tudo cinzento) */
+html:not(.admin-light-mode) .fornecedor-escolher-pedido-opcao .estado-encomenda.estado-fornecedor-a-preparar { background: rgba(255,225,132,.08); border-color: rgba(255,225,132,.28); color: #d9c878; }
+html:not(.admin-light-mode) .fornecedor-escolher-pedido-opcao .estado-encomenda.estado-fornecedor-encomendada { background: rgba(139,216,255,.08); border-color: rgba(139,216,255,.28); color: #8bd8ff; }
+html:not(.admin-light-mode) .fornecedor-escolher-pedido-opcao .estado-encomenda.estado-fornecedor-caixote-recebido { background: rgba(190,162,255,.1); border-color: rgba(190,162,255,.34); color: #c9b8ff; }
+html:not(.admin-light-mode) .fornecedor-escolher-pedido-opcao .estado-encomenda.estado-fornecedor-recebida-parcialmente { background: rgba(255,193,7,.06); border-color: rgba(255,193,7,.22); color: #b8a56a; }
+html:not(.admin-light-mode) .fornecedor-escolher-pedido-opcao .estado-encomenda.estado-fornecedor-recebida { background: rgba(40,167,69,.1); border-color: rgba(143,227,165,.28); color: #7fd899; }
+html:not(.admin-light-mode) .fornecedor-escolher-pedido-opcao .estado-encomenda.estado-fornecedor-cancelada { background: rgba(255,157,165,.08); border-color: rgba(255,157,165,.28); color: #ff9da5; }

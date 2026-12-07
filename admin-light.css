@@ -1806,3 +1806,11 @@ html.admin-light-mode body.cabecalho-com-admin #fornecedores-aplicacao .forneced
 html.admin-light-mode body.cabecalho-com-admin .fornecedor-receber-picar{ background:#fff !important; border-color:#cbd5e1 !important; color:#94a3b8 !important; }
 html.admin-light-mode body.cabecalho-com-admin .fornecedor-receber-picar.ativo{ background:#16803a !important; border-color:#16803a !important; color:#fff !important; }
 html.admin-light-mode body.cabecalho-com-admin .fornecedor-pedido-tabela tr.fornecedor-linha-a-receber td.mapas-col-qtd{ background:#ecfdf3 !important; }
+
+/* Compras: estados das encomendas a fornecedores, cada um com a sua cor no modo claro */
+html.admin-light-mode body.cabecalho-com-admin .estado-encomenda.estado-fornecedor-a-preparar{ background:#fff7df !important; border-color:#e5bd4c !important; color:#7a5200 !important; }
+html.admin-light-mode body.cabecalho-com-admin .estado-encomenda.estado-fornecedor-encomendada{ background:#e6f4ff !important; border-color:#7cb8e8 !important; color:#0b4a7a !important; }
+html.admin-light-mode body.cabecalho-com-admin .estado-encomenda.estado-fornecedor-caixote-recebido{ background:#f2edff !important; border-color:#b8a5ef !important; color:#4c1d95 !important; }
+html.admin-light-mode body.cabecalho-com-admin .estado-encomenda.estado-fornecedor-recebida-parcialmente{ background:#fff1e0 !important; border-color:#e8a25b !important; color:#7a3e00 !important; }
+html.admin-light-mode body.cabecalho-com-admin .estado-encomenda.estado-fornecedor-recebida{ background:#e7f5ee !important; border-color:#66b889 !important; color:#14532d !important; }
+html.admin-light-mode body.cabecalho-com-admin .estado-encomenda.estado-fornecedor-cancelada{ background:#fdecec !important; border-color:#e39a9a !important; color:#8a1c1c !important; }
