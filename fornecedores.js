@@ -5779,7 +5779,7 @@ function renderizarPedidoFornecedorProdutosTabela(caixa, pedido) {
         const atualizarPicar = () => {
             const marcado = Number(input.value || 0) > 0;
             picar.classList.toggle("ativo", marcado);
-            linha.classList.toggle("fornecedor-linha-a-receber", marcado);
+            linha.classList.toggle("fornecedor-linha-a-receber", marcado && pedidoFornecedorPermitePicarRecebidas(pedido));
             picar.title = marcado ? "Voltar a 0" : `Recebida: pôr ${restante}`;
             picar.setAttribute("aria-label", `${marcado ? "Voltar a 0" : `Marcar como recebida (${restante})`}: ${item.nome || "produto"}`);
         };
@@ -5792,7 +5792,8 @@ function renderizarPedidoFornecedorProdutosTabela(caixa, pedido) {
         atualizarPicar();
         const qtdGrupo = document.createElement("div");
         qtdGrupo.className = "fornecedor-receber-grupo";
-        qtdGrupo.append(input, picar);
+        if (pedidoFornecedorPermitePicarRecebidas(pedido)) qtdGrupo.append(input, picar);
+        else qtdGrupo.append(input);
         qtdCelula.appendChild(qtdGrupo);
         linha.appendChild(qtdCelula);
 
@@ -5902,7 +5903,8 @@ function criarDetalhesPedidoFornecedor(pedido) {
     const apagar = criarElementoPedidoFornecedor("button", "wallapop-botao admin-encomenda-apagar", "Apagar");
     apagar.type = "button";
     apagar.addEventListener("click", () => apagarPedidoFornecedor(pedido.id));
-    botoes.append(editar, exportarTxt, limparReceber, receber, apagar);
+    if (pedidoFornecedorPermitePicarRecebidas(pedido)) botoes.append(editar, exportarTxt, limparReceber, receber, apagar);
+    else botoes.append(editar, exportarTxt, receber, apagar);
     acoes.append(grupoEstado, botoes);
 
     detalhes.append(acoes, produtos);
@@ -6011,6 +6013,10 @@ function abrirModalPedidoFornecedor(id) {
 }
 
 const ESTADOS_PEDIDO_FORNECEDOR_A_CAMINHO = ["encomendada", "caixote_recebido", "recebida_parcialmente"];
+// Picar figuras recebidas (✓ e Limpar) só faz sentido depois de o caixote chegar.
+function pedidoFornecedorPermitePicarRecebidas(pedido) {
+    return ["caixote_recebido", "recebida_parcialmente"].includes(normalizarEstadoPedidoFornecedor(pedido?.estado));
+}
 
 function pedidoFornecedorEstaACaminho(pedido) {
     return ESTADOS_PEDIDO_FORNECEDOR_A_CAMINHO.includes(normalizarEstadoPedidoFornecedor(pedido?.estado));
