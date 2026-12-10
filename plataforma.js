@@ -1368,12 +1368,26 @@ function removerTemasParentesesListaPlataforma(texto) {
         .trim();
 }
 
+// Opções da Plataformas (sugestões, pesquisas): sem figuras arquivadas que já não têm stock (não se voltam a comprar).
+// Arquivadas com stock continuam (ainda há para vender); as não arquivadas aparecem sempre, mesmo com stock 0.
+// A lista base (wallapopProdutos) fica completa para as encomendas antigas continuarem a mostrar os produtos.
+function produtoDisponivelOpcoesPlataforma(produto) {
+    const arquivado = produto?.arquivado === true || String(produto?.arquivado).toLowerCase() === 'true';
+    if (!arquivado) return true;
+    if (produto?.stock === null || produto?.stock === undefined || produto?.stock === '') return true;
+    return Number(produto.stock) > 0;
+}
+
+function obterProdutosOpcoesPlataforma() {
+    return wallapopProdutos.filter(produtoDisponivelOpcoesPlataforma);
+}
+
 function obterOcorrenciasNomesProdutosListaPlataforma(texto) {
     const normalizado = normalizarTextoWallapop(removerTemasParentesesListaPlataforma(texto) || texto);
     if (!normalizado || !wallapopProdutos.length) return [];
 
     const nomes = new Map();
-    wallapopProdutos.forEach(produto => {
+    obterProdutosOpcoesPlataforma().forEach(produto => {
         const nome = String(produto.nome || '').trim();
         const chave = normalizarTextoWallapop(nome);
         if (chave.length < 3 || !/[a-z0-9]/.test(chave) || nomes.has(chave)) return;
@@ -1553,8 +1567,9 @@ function obterCandidatosLinhaListaPlataforma(textoOriginal) {
     const mapa = new Map();
 
     const fracos = new Map();
+    const produtosOpcoes = obterProdutosOpcoesPlataforma();
     termos.forEach(termo => {
-        wallapopProdutos.forEach(produto => {
+        produtosOpcoes.forEach(produto => {
             const pontuacao = pontuarCorrespondenciaPlataforma(termo, produto);
             const id = String(produto.id);
             if (pontuacao < 0.48) {
@@ -1766,7 +1781,7 @@ function interpretarLinhaProdutosPlataforma(linha, indice, opcoes = {}) {
 function analisarLinhaTruncadaListaPlataforma(linha) {
     const prefixo = normalizarTextoWallapop(linha.original);
     if (!prefixo) return null;
-    const comecam = wallapopProdutos.filter(produto => {
+    const comecam = obterProdutosOpcoesPlataforma().filter(produto => {
         const nome = normalizarTextoWallapop(produto.nome);
         return nome.startsWith(prefixo) && nome !== prefixo;
     });
@@ -1843,7 +1858,7 @@ function textoOpcaoProdutoPlataforma(produto) {
 function buscarProdutosCatalogoPlataforma(termo, limite = 30) {
     const pesquisa = normalizarTextoWallapop(termo);
     if (!pesquisa) return [];
-    return wallapopProdutos
+    return obterProdutosOpcoesPlataforma()
         .map(produto => {
             const nome = normalizarTextoWallapop(produto.nome);
             const sku = normalizarTextoWallapop(produto.sku);
@@ -2687,7 +2702,7 @@ function renderizarResultadosWallapop() {
         return;
     }
 
-    const resultados = wallapopProdutos.filter(produto =>
+    const resultados = obterProdutosOpcoesPlataforma().filter(produto =>
         normalizarTextoWallapop(produto.nome).includes(termo) ||
         normalizarTextoWallapop(produto.referencia).includes(termo) ||
         normalizarTextoWallapop(produto.sku).includes(termo)
